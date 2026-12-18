@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คัดกรองความเสี่ยงโรคไตเรื้อรัง (MKIDs + Thai CKD Risk Score) อ.กุสุมาลย์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f7f6; --card:#fff; --ink:#1d2b2a; --muted:#5f6f6d; --line:#d9e3e1;
+  --pri:#0f766e; --pri-soft:#e0f2ef;
+  --red:#c62828; --red-soft:#fdecea;
+  --orange:#e66a00; --orange-soft:#fff1e3;
+  --yellow:#b88a00; --yellow-soft:#fff8d6;
+  --green:#2e7d32; --green-soft:#e8f5e9;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Sarabun',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+header{background:var(--pri);color:#fff;padding:16px 18px 14px}
+header h1{margin:0;font-size:20px;line-height:1.35}
+header p{margin:4px 0 0;font-size:15px;opacity:.9}
+.wrap{max-width:720px;margin:0 auto;padding:14px}
+.progress{display:flex;gap:6px;margin:4px 0 14px}
+.progress span{flex:1;height:7px;border-radius:4px;background:var(--line)}
+.progress span.on{background:var(--pri)}
+.steplabel{font-size:15px;color:var(--muted);margin-bottom:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:19px;margin:0 0 12px;color:var(--pri)}
+.card h3{font-size:17px;margin:14px 0 8px}
+label.f{display:block;font-weight:600;margin:12px 0 4px;font-size:16px}
+.hint{font-size:14px;color:var(--muted);margin-top:2px}
+input[type=text],input[type=number],input[type=tel],select{width:100%;font:inherit;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+input:focus,select:focus{outline:none;border-color:var(--pri)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt span{display:block;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;min-width:84px;text-align:center}
+.opt input:checked+span{border-color:var(--pri);background:var(--pri-soft);font-weight:600}
+.opt.block{flex:1 1 100%}
+.opt.block span{text-align:left}
+.q{border-top:1px dashed var(--line);padding:12px 0}
+.q:first-of-type{border-top:0}
+.q .qt{font-weight:600}
+.q .qt u{text-decoration-thickness:2px}
+.q .tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:20px;background:var(--pri-soft);color:var(--pri);margin-left:6px;font-weight:600}
+.q .tag.doc{background:var(--red-soft);color:var(--red)}
+.auto{background:var(--pri-soft);border-radius:10px;padding:10px 12px;font-size:16px}
+.sub{margin:10px 0 0 4px;padding:10px 12px;border-left:3px solid var(--pri-soft)}
+.err{color:var(--red);font-size:15px;margin-top:8px;display:none}
+.nav{display:flex;gap:10px;margin-top:6px}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:13px 18px;cursor:pointer}
+.btn{background:var(--pri);color:#fff;flex:1}
+.btn2{background:#fff;color:var(--pri);border:1.5px solid var(--pri)}
+.btn:disabled{opacity:.5}
+.consent{background:#fffdf5;border:1px solid #efe2b0;border-radius:10px;padding:12px;font-size:15px}
+.hidden{display:none!important}
+/* result */
+.res-head{border-radius:16px;padding:18px;color:#fff;margin-bottom:14px}
+.res-head .lv{font-size:24px;font-weight:700}
+.res-head .act{font-size:18px;margin-top:4px}
+.c-red{background:var(--red)} .c-orange{background:var(--orange)} .c-yellow{background:#d9a400} .c-green{background:var(--green)}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sc{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.sc .n{font-size:30px;font-weight:700;line-height:1.1}
+.sc .t{font-size:14px;color:var(--muted)}
+.sc .l{font-size:15px;font-weight:600;margin-top:4px}
+ul.adv{padding-left:20px;margin:6px 0}
+ul.adv li{margin:6px 0}
+.why{list-style:none;padding-left:0}.why li{font-size:16px}
+.ref{font-size:13px;color:var(--muted)}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:14px;font-weight:600}
+.p-red{background:var(--red-soft);color:var(--red)} .p-orange{background:var(--orange-soft);color:var(--orange)}
+.p-yellow{background:var(--yellow-soft);color:var(--yellow)} .p-green{background:var(--green-soft);color:var(--green)} .p-gray{background:#eceff1;color:#546e7a}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#263238;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;display:none;z-index:9}
+@media (max-width:480px){.row3{grid-template-columns:1fr 1fr}}
+@media print{header,.nav,.noprint{display:none!important}body{background:#fff}.card{border:1px solid #999}}
+</style>
+</head>
+<body>
+<header>
+  <h1>แบบคัดกรองความเสี่ยงโรคไตวายเรื้อรัง (MKIDs)<br>ร่วมกับ Thai CKD Risk Score</h1>
+  <p>สำหรับประชาชนอายุ 35 ปีขึ้นไป · อำเภอกุสุมาลย์ จังหวัดสกลนคร</p>
+</header>
+
+<div class="wrap">
+  <div id="queueBar" class="card hidden" style="background:#fff8e1;border-color:#f3d27a;padding:10px 14px;font-size:15px;display:flex;align-items:center;gap:10px">
+    <span style="flex:1">📶 มีผลคัดกรอง <b id="queueN">0</b> รายการที่ยังไม่ได้ส่ง (รอสัญญาณ)</span>
+    <button class="btn2" style="padding:8px 12px" id="btnFlush">ส่งตอนนี้</button>
+  </div>
+  <input type="text" id="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+  <div class="progress" id="progress"></div>
+  <div class="steplabel" id="steplabel"></div>
+
+  <!-- STEP 0 : ผู้บันทึก + ยินยอม -->
+  <section class="step" data-title="ผู้บันทึกข้อมูล">
+    <div class="card">
+      <h2>ใครเป็นผู้กรอกแบบคัดกรองนี้</h2>
+      <div class="opts">
+        <label class="opt block"><input type="radio" name="recorder_type" value="self"><span>👤 คัดกรองตนเอง</span></label>
+        <label class="opt block"><input type="radio" name="recorder_type" value="osm"><span>🩺 อสม. บันทึกให้ประชาชน</span></label>
+      </div>
+      <div id="osmBox" class="sub hidden">
+        <label class="f">ชื่อ-นามสกุล อสม. ผู้บันทึก</label>
+        <input type="text" id="osm_name" autocomplete="name">
+        <div class="row">
+          <div><label class="f">หมู่ที่ (ที่รับผิดชอบ)</label><input type="number" id="osm_moo" inputmode="numeric" min="1" max="30"><select id="osm_mooSel" class="hidden"></select></div>
+          <div><label class="f">ตำบล</label><select id="osm_tambon"></select></div>
+        </div>
+      </div>
+    </div>
+    <div class="card consent">
+      <b>การเก็บข้อมูลส่วนบุคคล</b><br>
+      ข้อมูลในแบบคัดกรองนี้ (ชื่อ ที่อยู่ ข้อมูลสุขภาพ) จะใช้เพื่อประเมินความเสี่ยง แจ้งผล ให้คำแนะนำ และให้เจ้าหน้าที่สาธารณสุขในอำเภอกุสุมาลย์ติดตามดูแลเท่านั้น จะไม่เปิดเผยต่อบุคคลภายนอก
+      <div style="margin-top:10px">
+        <label class="opt block"><input type="checkbox" id="consent"><span>✅ ผู้รับการคัดกรองยินยอมให้เก็บและใช้ข้อมูลตามข้างต้น</span></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 1 : ข้อมูลทั่วไป -->
+  <section class="step" data-title="ข้อมูลทั่วไป">
+    <div class="card">
+      <h2>ข้อมูลผู้รับการคัดกรอง</h2>
+      <div class="row">
+        <div><label class="f">ชื่อ</label><input type="text" id="fname"></div>
+        <div><label class="f">นามสกุล</label><input type="text" id="lname"></div>
+      </div>
+      <div class="row">
+        <div><label class="f">อายุ (ปีเต็ม)</label><input type="number" id="age" inputmode="numeric" min="1" max="120"></div>
+        <div><label class="f">เพศ</label>
+          <div class="opts"><label class="opt"><input type="radio" name="sex" value="M"><span>ชาย</span></label><label class="opt"><input type="radio" name="sex" value="F"><span>หญิง</span></label></div>
+        </div>
+      </div>
+      <div class="hint" id="ageHint"></div>
+      <h3>ที่อยู่</h3>
+      <div class="row3">
+        <div><label class="f">บ้านเลขที่</label><input type="text" id="house_no"></div>
+        <div><label class="f">หมู่ที่</label><input type="number" id="moo" inputmode="numeric" min="1" max="30"><select id="mooSel" class="hidden"></select></div>
+        <div><label class="f">ตำบล</label><select id="tambon"></select></div>
+      </div>
+      <div class="hint">อำเภอกุสุมาลย์ จังหวัดสกลนคร</div>
+      <label class="f">เบอร์โทรศัพท์ (ถ้ามี)</label>
+      <input type="tel" id="phone" inputmode="tel" maxlength="10" placeholder="เพื่อให้เจ้าหน้าที่ติดต่อกลับ">
+      <label class="f">ผู้รับการคัดกรองเป็น อสม. หรือไม่</label>
+      <div class="opts"><label class="opt"><input type="radio" name="is_osm" value="N"><span>ไม่ใช่</span></label><label class="opt"><input type="radio" name="is_osm" value="Y"><span>เป็น อสม.</span></label></div>
+      <div id="osmYearBox" class="sub hidden">
+        <label class="f">ระยะเวลาที่ทำงาน อสม. มา (ปี)</label><input type="number" id="osm_years" inputmode="numeric" min="0" max="60">
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2 : ส่วนที่ 1 ร่างกาย -->
+  <section class="step" data-title="ส่วนที่ 1 ข้อมูลร่างกาย">
+    <div class="card">
+      <h2>ส่วนที่ 1 · น้ำหนัก ส่วนสูง รอบเอว ความดันโลหิต</h2>
+      <div class="row3">
+        <div><label class="f">น้ำหนัก (กก.)</label><input type="number" id="weight" inputmode="decimal" step="0.1"></div>
+        <div><label class="f">ส่วนสูง (ซม.)</label><input type="number" id="height" inputmode="decimal" step="0.1"></div>
+        <div><label class="f">รอบเอว (ซม.)</label><input type="number" id="waist" inputmode="decimal" step="0.1"></div>
+      </div>
+      <div class="hint">วัดรอบเอวผ่านสะดือ ขณะหายใจออกสุด</div>
+      <div class="auto" id="bmiBox" style="margin-top:10px">BMI: –</div>
+
+      <h3>ความดันโลหิต <span class="hint">(ใช้คำนวณ Thai CKD Risk Score)</span></h3>
+      <div class="opts" style="margin-bottom:6px">
+        <label class="opt"><input type="radio" name="bp_known" value="Y"><span>วัดแล้ว</span></label>
+        <label class="opt"><input type="radio" name="bp_known" value="N"><span>ยังไม่ได้วัด / ไม่ทราบ</span></label>
+      </div>
+      <div id="bpBox" class="row hidden">
+        <div><label class="f">ตัวบน (SBP)</label><input type="number" id="sbp" inputmode="numeric"></div>
+        <div><label class="f">ตัวล่าง (DBP)</label><input type="number" id="dbp" inputmode="numeric"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3 : ส่วนที่ 2 ยา สมุนไพร -->
+  <section class="step" data-title="ส่วนที่ 2 ยาและสมุนไพร">
+    <div class="card">
+      <h2>ส่วนที่ 2 · การใช้ยาแก้ปวดและสมุนไพร</h2>
+      <div class="q">
+        <div class="qt">1. ในรอบปีที่ผ่านมา ท่านเคยกินยาแก้ปวด หรือยาชุด หรือยาเส้นแก้ปวด <u>ติดต่อกันอย่างน้อย 7 วัน</u> หรือไม่</div>
+        <div class="hint">ไม่รวมยาพาราเซตามอล และยาแอสไพรินที่ใช้ป้องกันโรคหลอดเลือด ขนาด 1 เม็ด/1 ครั้งต่อวัน</div>
+        <div class="opts" style="margin-top:8px">
+          <label class="opt block"><input type="radio" name="nsaid" value="N"><span>ไม่เคยกินติดต่อกันเกิน 7 วัน</span></label>
+          <label class="opt block"><input type="radio" name="nsaid" value="Y"><span>เคยกิน</span></label>
+        </div>
+        <div id="nsaidBox" class="sub hidden">
+<div id="nsaidFreq"></div>
+          <label class="f">ยาที่กิน คือ</label>
+          <div class="opts">
+            <label class="opt"><input type="checkbox" name="nsaid_type" value="ยาแก้ปวด"><span>ยาแก้ปวด</span></label>
+            <label class="opt"><input type="checkbox" name="nsaid_type" value="ยาชุด/ยาเส้น"><span>ยาชุด/ยาเส้น</span></label>
+          </div>
+          <input type="text" id="nsaid_name" class="hidden" placeholder="ระบุชื่อยาแก้ปวด (ถ้าทราบ)" style="margin-top:8px">
+        </div>
+      </div>
+      <div class="q">
+        <div class="qt">2. ในรอบปีที่ผ่านมา ท่านเคยกินสมุนไพร ยาสมุนไพร น้ำสมุนไพร หรือผลิตภัณฑ์เสริมอาหาร <u>ติดต่อกันอย่างน้อย 7 วัน</u> หรือไม่</div>
+        <div class="opts" style="margin-top:8px">
+          <label class="opt block"><input type="radio" name="herb" value="N"><span>ไม่เคยกินเลย</span></label>
+          <label class="opt block"><input type="radio" name="herb" value="Y"><span>เคยกิน</span></label>
+        </div>
+        <div id="herbBox" class="sub hidden">
+<div id="herbFreq"></div>
+          <label class="f">สมุนไพรที่กิน คือ (เลือกได้หลายข้อ)</label>
+          <div class="opts" id="herbOpts"></div>
+          <input type="text" id="herb_other" class="hidden" placeholder="ระบุสมุนไพรอื่น ๆ" style="margin-top:8px">
+          <input type="text" id="supp_other" class="hidden" placeholder="ระบุผลิตภัณฑ์เสริมอาหาร" style="margin-top:8px">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4 : ส่วนที่ 3 MKIDs -->
+  <section class="step" data-title="ส่วนที่ 3 ความเสี่ยงโรคไต">
+    <div class="card">
+      <h2>ส่วนที่ 3 · ความเสี่ยงต่อการเกิดโรคไตวายเรื้อรัง</h2>
+      <div id="mkQs"></div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="result" class="hidden"></section>
+
+  <div class="err" id="err"></div>
+  <div class="nav" id="nav">
+    <button class="btn2" id="btnBack">‹ ย้อนกลับ</button>
+    <button class="btn" id="btnNext">ถัดไป ›</button>
+  </div>
+
+  <p class="ref" style="margin-top:22px">
+    อ้างอิง: (1) แบบคัดกรองความเสี่ยงต่อการเกิดโรคไตวายเรื้อรัง (MKIDs) โรงพยาบาลกุสุมาลย์ · (2) Thai CKD Risk Score (ประเมินความเสี่ยงโรคไตใน 10 ปี, Model 1) คณะแพทยศาสตร์โรงพยาบาลรามาธิบดี มหาวิทยาลัยมหิดล — Saranburut K, et al. BMC Nephrology 2017;18:240 และคู่มือกองโรคไม่ติดต่อ กรมควบคุมโรค<br>
+    ผลนี้เป็นการคัดกรองความเสี่ยงเบื้องต้น ไม่ใช่การวินิจฉัยโรค
+  </p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= CONFIG ================= */
+const CONFIG = {
+  API_URL: '',            // ใส่ URL Web App ของ Apps Script (ลงท้าย /exec)
+  TAMBONS: ['กุสุมาลย์','นาโพธิ์','นาเพียง','โพธิไพศาล','อุ่มจาน'],
+  HERBS: ['แห้ม','เถาวัลย์เปรียง','รางจืด','หญ้าหนวดแมว','มะรุมแคปซูล','เห็ดหลินจือ','สมุนไพรอื่น ๆ','ผลิตภัณฑ์เสริมอาหาร'],
+  MIN_AGE: 35
+};
+
+/* ส่วนที่ 2: ความถี่/ระยะเวลาการกิน (แบบเลือกตอบ) */
+const FREQ = [
+  {v:'rare',  t:'นาน ๆ ครั้ง (1–2 ครั้งต่อปี)'},
+  {v:'some',  t:'เป็นช่วง ๆ (3–6 ครั้งต่อปี)'},
+  {v:'often', t:'บ่อย (เกือบทุกเดือน)'},
+  {v:'daily', t:'กินประจำ ทุกวันหรือเกือบทุกวัน'}
+];
+const DUR = [
+  {v:'7-14', t:'7–14 วัน'},
+  {v:'15-30',t:'15–30 วัน'},
+  {v:'>30',  t:'มากกว่า 1 เดือน'}
+];
+const FREQ_TXT=Object.fromEntries(FREQ.map(x=>[x.v,x.t])), DUR_TXT=Object.fromEntries(DUR.map(x=>[x.v,x.t]));
+/* ระดับการใช้: น้อย = นาน ๆ ครั้ง และครั้งละไม่เกิน 14 วัน · มาก = บ่อย/ประจำ หรือครั้งละ > 1 เดือน · นอกนั้น = ปานกลาง */
+function useLevel(freq,dur){
+  if(!freq) return '';
+  if(freq==='often'||freq==='daily'||dur==='>30') return 'มาก';
+  if(freq==='rare'&&dur==='7-14') return 'น้อย';
+  return 'ปานกลาง';
+}
+
+/* MKIDs ส่วนที่ 3 — ข้อ 3 (อายุ) คิดอัตโนมัติจากอายุ */
+const MK_ITEMS = [
+  {id:'mk1', no:1, text:'ในรอบ 3 เดือนที่ผ่านมา ท่านเคยมีประวัติหรือมี<u>ปัสสาวะเป็นสีน้ำล้างเนื้อ</u>', doc:true},
+  {id:'mk2', no:2, text:'ในรอบ 3 เดือนที่ผ่านมา ท่านเคยมีประวัติเป็น<u>นิ่วหรือมีเม็ดทรายหลุดมากับปัสสาวะ</u>', doc:true},
+  {id:'mk3', no:3, auto:true},
+  {id:'mk4', no:4, text:'ได้รับการวินิจฉัยว่าเป็น<u>โรคเบาหวาน</u> โดยบุคลากรสาธารณสุข', pts:4},
+  {id:'mk5', no:5, text:'ได้รับการวินิจฉัยว่าเป็น<u>โรคความดันโลหิตสูง</u> โดยบุคลากรสาธารณสุข', pts:2},
+  {id:'mk6', no:6, text:'ในรอบ 3 เดือนที่ผ่านมา ท่านเคยมีประวัติหรือมี<u>ปัสสาวะเป็นฟองคงทน หรือฟองปัสสาวะหายไปช้ากว่าปกติ</u> เกิน 7 วัน', pts:3},
+  {id:'mk7', no:7, text:'ในรอบ 3 เดือนที่ผ่านมา ท่านเคยมีประวัติหรือมี<u>อาการบวมบริเวณรอบดวงตา หน้าบวม หน้าแข้งบวม เท้าบวม</u> อย่างใดอย่างหนึ่งติดต่อกันเกิน 7 วัน', pts:3},
+  {id:'mk8', no:8, text:'ในรอบ 3 เดือนที่ผ่านมา ท่านเคยมีประวัติหรือมีอาการ<u>ปัสสาวะบ่อยตอนกลางคืนหลังเข้านอน</u> (อย่างน้อย 3 ครั้งต่อคืน)', pts:2}
+];
+
+/* ================= SCORING ================= */
+function mkAgePts(age){ if(age>=60) return 7; if(age>=50) return 5; if(age>=40) return 3; return 0; }
+
+function thaiCkd(d){
+  // Thai CKD Risk Score Model 1 (Saranburut 2017, Table 3)
+  const p = {};
+  p.age = d.age>=55?4 : d.age>=45?2 : 0;
+  p.sex = d.sex==='M'?3:0;
+  const cut = d.sex==='M'?90:80;
+  p.waist = d.waist>cut?1:0;
+  p.dm = d.mk4?2:0;
+  const base = p.age+p.sex+p.waist+p.dm;
+  if(d.sbp==null){
+    return {complete:false, base, min:base-2, max:base+4, parts:p};
+  }
+  const s=d.sbp;
+  p.sbp = s<120?-2 : s<130?0 : s<140?1 : s<150?2 : s<160?3 : 4;
+  const score = base+p.sbp;
+  return {complete:true, score, parts:p, ...ckdLevel(score)};
+}
+function ckdLevel(sc){
+  if(sc<=2)  return {level:'ต่ำ', pct:'น้อยกว่า 5%', key:'green'};
+  if(sc<=6)  return {level:'ปานกลาง', pct:'5–10%', key:'yellow'};
+  if(sc<=9)  return {level:'สูง', pct:'10–20%', key:'orange'};
+  return {level:'สูงมาก', pct:'มากกว่า 20%', key:'red'};
+}
+
+function evaluate(d){
+  const mkScore = mkAgePts(d.age) + MK_ITEMS.filter(i=>i.pts&&d[i.id]).reduce((a,i)=>a+i.pts,0);
+  const ckd = thaiCkd(d);
+  const reasons=[]; let tri='green';
+  const bump=t=>{const o=['green','yellow','orange','red'];if(o.indexOf(t)>o.indexOf(tri))tri=t;};
+
+  if(d.mk1){bump('red');reasons.push(['red','มีปัสสาวะสีน้ำล้างเนื้อ (ข้อ 1)']);}
+  if(d.mk2){bump('red');reasons.push(['red','มีประวัตินิ่ว/เม็ดทรายหลุดมากับปัสสาวะ (ข้อ 2)']);}
+  if(d.sbp!=null && d.sbp>=180){bump('red');reasons.push(['red','ความดันตัวบน '+d.sbp+' มม.ปรอท (≥180)']);}
+  if(mkScore>=7){bump('orange');reasons.push(['orange','คะแนน MKIDs '+mkScore+' (≥7)']);}
+  if(ckd.complete && ckd.score>=10){bump('orange');reasons.push(['orange','Thai CKD Risk Score '+ckd.score+' (สูงมาก ≥10)']);}
+  if(ckd.complete && ckd.score>=7 && ckd.score<=9){bump('yellow');reasons.push(['yellow','Thai CKD Risk Score '+ckd.score+' (สูง 7–9)']);}
+  const fd=(f,u)=>FREQ_TXT[f]+(u&&u!=='daily'?' ครั้งละ '+DUR_TXT[u]:'');
+  if(d.nsaid){const lv=useLevel(d.nsaid_freq,d.nsaid_dur);bump(lv==='มาก'?'orange':'yellow');reasons.push([lv==='มาก'?'orange':'yellow',`กินยาแก้ปวด/ยาชุด/ยาเส้น ติดต่อกัน ≥7 วัน — ${fd(d.nsaid_freq,d.nsaid_dur)} (ใช้ระดับ${useLevel(d.nsaid_freq,d.nsaid_dur)})`]);}
+  if(d.herb){bump('yellow');reasons.push(['yellow',`กินสมุนไพร/ผลิตภัณฑ์เสริมอาหาร ติดต่อกัน ≥7 วัน — ${fd(d.herb_freq,d.herb_dur)} (ใช้ระดับ${useLevel(d.herb_freq,d.herb_dur)})`]);}
+  if(!reasons.length) reasons.push(['green','ไม่พบปัจจัยเสี่ยงตามเกณฑ์']);
+
+  const bmi = (d.weight&&d.height)? +(d.weight/((d.height/100)**2)).toFixed(1) : null;
+  return {mkScore, ckd, triage:tri, reasons, bmi};
+}
+
+const TRIAGE = {
+  red:   {cls:'c-red',    name:'สีแดง · ควรพบแพทย์', act:'ควรนัดพบแพทย์ / ติดต่อ รพ.สต. โดยเร็ว'},
+  orange:{cls:'c-orange', name:'สีส้ม · เสี่ยงสูง',  act:'ควรไป รพ.สต. เพื่อตรวจเลือดและปัสสาวะเพิ่มเติม'},
+  yellow:{cls:'c-yellow', name:'สีเหลือง · ต้องระวัง', act:'ปรับพฤติกรรมเสี่ยง และตรวจสุขภาพประจำปี'},
+  green: {cls:'c-green',  name:'สีเขียว · เสี่ยงต่ำ', act:'ดูแลสุขภาพต่อเนื่อง ตรวจสุขภาพปีละ 1 ครั้ง'}
+};
+
+function advice(d,r){
+  const a=[];
+  if(r.triage==='red'){
+    if(d.mk1||d.mk2) a.push('มีอาการที่อาจเกี่ยวกับนิ่วหรือโรคทางเดินปัสสาวะ <b>ควรนัดพบแพทย์</b> เพื่อตรวจเพิ่มเติม');
+    if(d.sbp!=null&&d.sbp>=180) a.push('ความดันสูงมาก <b>ควรพบเจ้าหน้าที่สาธารณสุขภายในวันนี้</b> ถ้ามีปวดศีรษะรุนแรง เจ็บหน้าอก แขนขาอ่อนแรง พูดไม่ชัด ให้โทร 1669 ทันที');
+  }
+  if(r.mkScore>=7 || (r.ckd.complete&&r.ckd.score>=10) || (d.nsaid&&useLevel(d.nsaid_freq,d.nsaid_dur)==='มาก')) a.push('ไป รพ.สต. ใกล้บ้านเพื่อ <b>ตรวจเลือดดูค่าการทำงานของไต (Creatinine/eGFR) และตรวจปัสสาวะ</b>');
+  if(d.nsaid&&useLevel(d.nsaid_freq,d.nsaid_dur)==='มาก') a.push('<b>ใช้ยาแก้ปวด/ยาชุดบ่อยหรือนาน</b> ควรแจ้งเจ้าหน้าที่ รพ.สต. เพื่อหาสาเหตุของอาการปวด หาวิธีรักษาอื่นแทนการกินยาเอง และพิจารณาตรวจการทำงานของไต');
+  if(d.nsaid) a.push('หลีกเลี่ยงยาแก้ปวดกลุ่ม NSAIDs (เช่น ไอบูโพรเฟน ไดโคลฟีแนค นาพรอกเซน) และ <b>ยาชุด/ยาเส้น</b> ซึ่งอาจทำลายไต ถ้าปวดให้ใช้พาราเซตามอลตามขนาดที่กำหนด และปรึกษาเจ้าหน้าที่/เภสัชกรก่อนซื้อยากินเอง');
+  if(d.herb&&useLevel(d.herb_freq,d.herb_dur)==='มาก') a.push('<b>กินสมุนไพร/อาหารเสริมเป็นประจำ</b> ควรนำผลิตภัณฑ์ที่กินไปให้เจ้าหน้าที่ รพ.สต. ดู โดยเฉพาะถ้าเป็นเบาหวาน ความดัน หรือโรคไตอยู่แล้ว');
+  if(d.herb) a.push('ไม่ควรกินสมุนไพรหรือผลิตภัณฑ์เสริมอาหารต่อเนื่องเป็นเวลานานโดยไม่ปรึกษาเจ้าหน้าที่ สมุนไพรบางชนิดอาจมีผลต่อไตหรือเกลือแร่ในร่างกาย');
+  if(d.mk4) a.push('เป็นเบาหวาน: กินยาและมาตามนัดสม่ำเสมอ คุมน้ำตาลให้ได้ตามเป้า และตรวจไตปีละ 1 ครั้ง');
+  if(d.mk5) a.push('เป็นความดันโลหิตสูง: กินยาสม่ำเสมอ คุมความดันให้ต่ำกว่า 140/90 และตรวจไตปีละ 1 ครั้ง');
+  if(d.sbp==null) a.push('ยังไม่ได้วัดความดัน: ให้ อสม. หรือ รพ.สต. วัดความดันเพื่อประเมิน Thai CKD Risk Score ให้ครบ');
+  else if(d.sbp>=140 && d.sbp<180 && !d.mk5) a.push('ความดันสูงกว่าปกติ (≥140): ควรวัดซ้ำ หรือวัดความดันที่บ้าน และพบเจ้าหน้าที่เพื่อคัดกรองโรคความดันโลหิตสูง');
+  const cut=d.sex==='M'?90:80;
+  if((r.bmi&&r.bmi>=25)||d.waist>cut) a.push('น้ำหนักหรือรอบเอวเกินเกณฑ์: ลดหวาน มัน เค็ม เพิ่มผักและการออกกำลังกาย รอบเอวควรไม่เกิน '+cut+' ซม.');
+  a.push('ลดเค็ม (ลดน้ำปลา ผงชูรส ปลาร้า อาหารแปรรูป) ดื่มน้ำสะอาดให้เพียงพอ ไม่กลั้นปัสสาวะ ไม่สูบบุหรี่ ออกกำลังกายสม่ำเสมอ');
+  return a;
+}
+
+/* ================= UI ================= */
+const $=id=>document.getElementById(id);
+const steps=[...document.querySelectorAll('.step')];
+let cur=0, lastPayload=null;
+
+function fillSelect(el){ el.innerHTML='<option value="">-- เลือก --</option>'+CONFIG.TAMBONS.map(t=>`<option>${t}</option>`).join(''); }
+fillSelect($('tambon')); fillSelect($('osm_tambon'));
+function freqBlock(px,what){
+  return `<label class="f">ในรอบปีที่ผ่านมา กิน${what}แบบติดต่อกันนาน ๆ แบบนี้ <u>บ่อยแค่ไหน</u></label>
+  <div class="opts">${FREQ.map(o=>`<label class="opt block"><input type="radio" name="${px}_freq" value="${o.v}"><span>${o.t}</span></label>`).join('')}</div>
+  <div id="${px}DurBox"><label class="f">แต่ละครั้ง <u>กินติดต่อกันนานประมาณเท่าไร</u></label>
+  <div class="opts">${DUR.map(o=>`<label class="opt"><input type="radio" name="${px}_dur" value="${o.v}"><span>${o.t}</span></label>`).join('')}</div></div>`;
+}
+$('nsaidFreq').innerHTML=freqBlock('nsaid','ยา');
+$('herbFreq').innerHTML=freqBlock('herb','สมุนไพร/ผลิตภัณฑ์เสริมอาหาร');
+$('herbOpts').innerHTML=CONFIG.HERBS.map(h=>`<label class="opt"><input type="checkbox" name="herb_type" value="${h}"><span>${h}</span></label>`).join('');
+$('mkQs').innerHTML=MK_ITEMS.map(i=>{
+  if(i.auto) return `<div class="q"><div class="qt">3. อายุ <span class="tag">คิดคะแนนอัตโนมัติ</span></div><div class="auto" id="mk3box" style="margin-top:6px">–</div><div class="hint">40–49 ปี = 3 · 50–59 ปี = 5 · 60 ปีขึ้นไป = 7</div></div>`;
+  const tag=i.doc?'<span class="tag doc">ใช่ = ควรนัดพบแพทย์</span>':`<span class="tag">ใช่ = ${i.pts} คะแนน</span>`;
+  return `<div class="q"><div class="qt">${i.no}. ${i.text} ${tag}</div><div class="opts" style="margin-top:8px">
+    <label class="opt"><input type="radio" name="${i.id}" value="Y"><span>ใช่</span></label>
+    <label class="opt"><input type="radio" name="${i.id}" value="N"><span>ไม่ใช่</span></label></div></div>`;
+}).join('');
+
+$('progress').innerHTML=steps.map(()=>'<span></span>').join('')+'<span></span>';
+
+const rv=n=>{const e=document.querySelector(`input[name="${n}"]:checked`);return e?e.value:'';};
+const cv=n=>[...document.querySelectorAll(`input[name="${n}"]:checked`)].map(e=>e.value);
+const num=id=>{const v=$(id).value.trim();return v===''?null:Number(v);};
+
+document.addEventListener('change',e=>{
+  const n=e.target.name;
+  if(n==='recorder_type') $('osmBox').classList.toggle('hidden',rv(n)!=='osm');
+  if(n==='is_osm') $('osmYearBox').classList.toggle('hidden',rv(n)!=='Y');
+  if(n==='bp_known') $('bpBox').classList.toggle('hidden',rv(n)!=='Y');
+  if(n==='nsaid') $('nsaidBox').classList.toggle('hidden',rv(n)!=='Y');
+  if(n==='herb') $('herbBox').classList.toggle('hidden',rv(n)!=='Y');
+  if(n==='nsaid_freq'||n==='herb_freq'){const px=n.split('_')[0];const daily=rv(n)==='daily';$(px+'DurBox').classList.toggle('hidden',daily);if(daily)document.querySelectorAll(`input[name="${px}_dur"]`).forEach(x=>x.checked=false);}
+  if(n==='nsaid_type') $('nsaid_name').classList.toggle('hidden',!cv(n).includes('ยาแก้ปวด'));
+  if(n==='herb_type'){ $('herb_other').classList.toggle('hidden',!cv(n).includes('สมุนไพรอื่น ๆ')); $('supp_other').classList.toggle('hidden',!cv(n).includes('ผลิตภัณฑ์เสริมอาหาร')); }
+});
+['weight','height'].forEach(id=>$(id).addEventListener('input',()=>{
+  const w=num('weight'),h=num('height');
+  if(w&&h){const b=w/((h/100)**2);let t=b<18.5?'ผอม':b<23?'ปกติ':b<25?'น้ำหนักเกิน':b<30?'อ้วนระดับ 1':'อ้วนระดับ 2';$('bmiBox').textContent=`BMI: ${b.toFixed(1)} กก./ม² (${t})`;}
+  else $('bmiBox').textContent='BMI: –';
+}));
+$('age').addEventListener('input',()=>{const a=num('age');$('ageHint').textContent=(a!=null&&a<CONFIG.MIN_AGE)?'⚠ แบบคัดกรองนี้ใช้กับผู้มีอายุ 35 ปีขึ้นไป':'';});
+
+/* ===== หมู่บ้านจากชีต Villages ===== */
+let VILLAGES=[];
+function mooSelectSync(tamId,mooId){
+  const sel=$(mooId+'Sel'), inp=$(mooId), list=VILLAGES.filter(v=>v.tambon===$(tamId).value).sort((a,b)=>a.moo-b.moo);
+  if(list.length){
+    const cur=inp.value;
+    sel.innerHTML='<option value="">-- เลือกหมู่บ้าน --</option>'+list.map(v=>`<option value="${v.moo}">หมู่ ${v.moo}${v.name&&!v.name.startsWith('(')?' บ้าน'+v.name:''}</option>`).join('');
+    sel.value=list.some(v=>String(v.moo)===cur)?cur:'';
+    inp.value=sel.value; sel.classList.remove('hidden'); inp.classList.add('hidden');
+  } else { sel.classList.add('hidden'); inp.classList.remove('hidden'); }
+}
+['','osm_'].forEach(px=>{
+  $(px+'tambon').addEventListener('change',()=>mooSelectSync(px+'tambon',px+'moo'));
+  $(px+'mooSel').addEventListener('change',e=>{$(px+'moo').value=e.target.value;});
+});
+async function loadConfig(){
+  if(!CONFIG.API_URL) return;
+  try{
+    const c=JSON.parse(localStorage.getItem('mkids_cfg')||'null'); if(c){VILLAGES=c;}
+  }catch(e){}
+  try{
+    const j=await (await fetch(CONFIG.API_URL+'?action=config')).json();
+    if(j.ok){VILLAGES=j.villages||[]; try{localStorage.setItem('mkids_cfg',JSON.stringify(VILLAGES));}catch(e){}}
+  }catch(e){ /* ออฟไลน์: ใช้ค่าที่จำไว้ */ }
+  mooSelectSync('tambon','moo'); mooSelectSync('osm_tambon','osm_moo');
+}
+
+function collect(){
+  const d={
+    recorder_type:rv('recorder_type'), osm_name:$('osm_name').value.trim(), osm_moo:num('osm_moo'), osm_tambon:$('osm_tambon').value,
+    consent:$('consent').checked,
+    fname:$('fname').value.trim(), lname:$('lname').value.trim(), age:num('age'), sex:rv('sex'),
+    house_no:$('house_no').value.trim(), moo:num('moo'), tambon:$('tambon').value, phone:$('phone').value.trim(),
+    is_osm:rv('is_osm')==='Y', osm_years:num('osm_years'),
+    weight:num('weight'), height:num('height'), waist:num('waist'),
+    bp_known:rv('bp_known'), sbp:rv('bp_known')==='Y'?num('sbp'):null, dbp:rv('bp_known')==='Y'?num('dbp'):null,
+    nsaid:rv('nsaid')==='Y', nsaid_ans:rv('nsaid'), nsaid_freq:rv('nsaid_freq'), nsaid_dur:rv('nsaid_freq')==='daily'?'daily':rv('nsaid_dur'), nsaid_types:cv('nsaid_type'), nsaid_name:$('nsaid_name').value.trim(),
+    herb:rv('herb')==='Y', herb_ans:rv('herb'), herb_freq:rv('herb_freq'), herb_dur:rv('herb_freq')==='daily'?'daily':rv('herb_dur'), herb_types:cv('herb_type'), herb_other:$('herb_other').value.trim(), supp_other:$('supp_other').value.trim()
+  };
+  MK_ITEMS.filter(i=>!i.auto).forEach(i=>{d[i.id]=rv(i.id)==='Y'; d[i.id+'_ans']=rv(i.id);});
+  return d;
+}
+
+function validate(step){
+  const d=collect(), e=[];
+  const bad=(c,m)=>{if(c)e.push(m);};
+  if(step===0){
+    bad(!d.recorder_type,'เลือกผู้กรอกแบบคัดกรอง');
+    if(d.recorder_type==='osm'){bad(!d.osm_name,'กรอกชื่อ อสม.');bad(!d.osm_moo,'กรอกหมู่ที่ อสม. รับผิดชอบ');bad(!d.osm_tambon,'เลือกตำบลของ อสม.');}
+    bad(!d.consent,'ต้องได้รับความยินยอมก่อนเก็บข้อมูล');
+  }
+  if(step===1){
+    bad(!d.fname||!d.lname,'กรอกชื่อและนามสกุล');
+    bad(d.age==null||d.age<15||d.age>120,'กรอกอายุให้ถูกต้อง');
+    bad(!d.sex,'เลือกเพศ');
+    bad(!d.house_no||!d.moo||!d.tambon,'กรอกบ้านเลขที่ หมู่ที่ และตำบล');
+    bad(d.phone&&!/^0\d{8,9}$/.test(d.phone),'เบอร์โทรไม่ถูกต้อง');
+    bad(!rv('is_osm'),'ระบุว่าเป็น อสม. หรือไม่');
+  }
+  if(step===2){
+    bad(d.weight==null||d.weight<20||d.weight>250,'กรอกน้ำหนัก (20–250 กก.)');
+    bad(d.height==null||d.height<100||d.height>220,'กรอกส่วนสูง (100–220 ซม.)');
+    bad(d.waist==null||d.waist<40||d.waist>200,'กรอกรอบเอว (40–200 ซม.)');
+    bad(!d.bp_known,'ระบุว่าวัดความดันแล้วหรือไม่');
+    if(d.bp_known==='Y'){bad(d.sbp==null||d.sbp<70||d.sbp>260,'กรอกความดันตัวบน (70–260)');bad(d.dbp==null||d.dbp<40||d.dbp>160,'กรอกความดันตัวล่าง (40–160)');bad(d.sbp&&d.dbp&&d.dbp>=d.sbp,'ความดันตัวล่างต้องน้อยกว่าตัวบน');}
+  }
+  if(step===3){
+    bad(!d.nsaid_ans,'ตอบข้อ 1 (ยาแก้ปวด)');
+    if(d.nsaid){bad(!d.nsaid_freq,'ข้อ 1: เลือกว่ากินบ่อยแค่ไหน');bad(!d.nsaid_dur,'ข้อ 1: เลือกว่าแต่ละครั้งกินนานเท่าไร');bad(!d.nsaid_types.length,'ข้อ 1: เลือกชนิดยาที่กิน');}
+    bad(!d.herb_ans,'ตอบข้อ 2 (สมุนไพร)');
+    if(d.herb){bad(!d.herb_freq,'ข้อ 2: เลือกว่ากินบ่อยแค่ไหน');bad(!d.herb_dur,'ข้อ 2: เลือกว่าแต่ละครั้งกินนานเท่าไร');bad(!d.herb_types.length,'ข้อ 2: เลือกสมุนไพรที่กิน');}
+  }
+  if(step===4){
+    const miss=MK_ITEMS.filter(i=>!i.auto&&!d[i.id+'_ans']).map(i=>i.no);
+    bad(miss.length,'ยังไม่ได้ตอบข้อ '+miss.join(', '));
+  }
+  $('err').innerHTML=e.map(x=>'• '+x).join('<br>'); $('err').style.display=e.length?'block':'none';
+  return !e.length;
+}
+
+function show(i){
+  cur=i;
+  steps.forEach((s,k)=>s.classList.toggle('hidden',k!==i));
+  $('result').classList.add('hidden');
+  $('nav').classList.remove('hidden');
+  [...$('progress').children].forEach((s,k)=>s.classList.toggle('on',k<=i));
+  $('steplabel').textContent=`ขั้นที่ ${i+1}/${steps.length} · ${steps[i].dataset.title}`;
+  $('btnBack').style.visibility=i?'visible':'hidden';
+  $('btnNext').textContent=i===steps.length-1?'ดูผลการคัดกรอง ›':'ถัดไป ›';
+  if(i===4){const a=num('age');$('mk3box').innerHTML=`อายุ ${a} ปี → <b>${mkAgePts(a)} คะแนน</b>`;}
+  $('err').style.display='none'; window.scrollTo(0,0);
+}
+
+$('btnNext').onclick=()=>{ if(!validate(cur))return; if(cur<steps.length-1) show(cur+1); else renderResult(); };
+$('btnBack').onclick=()=>show(cur-1);
+
+function renderResult(){
+  const d=collect(), r=evaluate(d), T=TRIAGE[r.triage], adv=advice(d,r);
+  steps.forEach(s=>s.classList.add('hidden')); $('nav').classList.add('hidden');
+  [...$('progress').children].forEach(s=>s.classList.add('on'));
+  $('steplabel').textContent='ผลการคัดกรอง';
+  const ck=r.ckd;
+  const ckHtml=ck.complete
+    ? `<div class="n">${ck.score}</div><div class="l"><span class="pill p-${ck.key}">เสี่ยง${ck.level}</span></div><div class="t">โอกาสไตเสื่อมใน 10 ปี ${ck.pct}</div>`
+    : `<div class="n" style="font-size:22px">${ck.min} ถึง ${ck.max}</div><div class="l"><span class="pill p-gray">รอวัดความดัน</span></div><div class="t">ยังคำนวณไม่ครบ เพราะไม่มีค่าความดัน</div>`;
+  $('result').innerHTML=`
+    <div class="res-head ${T.cls}"><div style="font-size:15px;opacity:.9">${d.fname} ${d.lname} · อายุ ${d.age} ปี · ม.${d.moo} ต.${d.tambon}</div>
+      <div class="lv">${T.name}</div><div class="act">${T.act}</div></div>
+    <div class="scores">
+      <div class="sc"><div class="t">คะแนน MKIDs (เต็ม 21)</div><div class="n">${r.mkScore}</div>
+        <div class="l"><span class="pill ${r.mkScore>=7?'p-orange':'p-green'}">${r.mkScore>=7?'≥7 เสี่ยงโรคไต':'ต่ำกว่าเกณฑ์'}</span></div><div class="t">เกณฑ์ ≥7 ควรตรวจเลือด/ปัสสาวะ</div></div>
+      <div class="sc"><div class="t">Thai CKD Risk Score</div>${ckHtml}</div>
+    </div>
+    <div class="card" style="margin-top:14px"><h2>เหตุผลที่ได้ผลนี้</h2>
+      <ul class="adv why">${r.reasons.map(x=>`<li><span class="pill p-${x[0]}">●</span> ${x[1]}</li>`).join('')}</ul>
+      <div class="hint">BMI ${r.bmi??'–'} · รอบเอว ${d.waist} ซม. · ความดัน ${d.sbp!=null?d.sbp+'/'+d.dbp:'ไม่ได้วัด'}</div></div>
+    <div class="card"><h2>คำแนะนำ</h2><ul class="adv">${adv.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <div class="nav noprint" style="flex-wrap:wrap">
+      <button class="btn" id="btnSave">💾 บันทึกผลการคัดกรอง</button>
+      <button class="btn2" onclick="window.print()">🖨 พิมพ์/บันทึก PDF</button>
+      <button class="btn2" id="btnEdit">✏️ แก้ไขคำตอบ</button>
+      <button class="btn2" id="btnNew" style="flex:1 1 100%">➕ คัดกรองคนถัดไป</button>
+    </div><div class="hint noprint" id="saveInfo" style="margin-top:8px;text-align:center"></div>`;
+  $('result').classList.remove('hidden'); window.scrollTo(0,0);
+  lastPayload=buildPayload(d,r);
+  $('btnSave').onclick=save; $('btnEdit').onclick=()=>show(4); $('btnNew').onclick=resetForNext;
+}
+
+function buildPayload(d,r){
+  return {...d,
+    nsaid_types:d.nsaid_types.join(', '), herb_types:d.herb_types.join(', '),
+    nsaid_level:d.nsaid?useLevel(d.nsaid_freq,d.nsaid_dur):'', herb_level:d.herb?useLevel(d.herb_freq,d.herb_dur):'',
+    bmi:r.bmi, waist_over:d.waist>(d.sex==='M'?90:80),
+    mk3_pts:mkAgePts(d.age), mk_score:r.mkScore, mk_refer:r.mkScore>=7,
+    ckd_complete:r.ckd.complete, ckd_score:r.ckd.complete?r.ckd.score:null, ckd_level:r.ckd.complete?r.ckd.level:'รอวัดความดัน',
+    ckd_min:r.ckd.complete?null:r.ckd.min, ckd_max:r.ckd.complete?null:r.ckd.max,
+    triage:r.triage, reasons:r.reasons.map(x=>x[1]).join(' | '),
+    client_id:(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)),
+    website:$('website').value, client_time:new Date().toISOString(), app_version:'2.0'
+  };
+}
+
+/* ===== บันทึก + คิวออฟไลน์ ===== */
+const QKEY='mkids_queue';
+const qGet=()=>{try{return JSON.parse(localStorage.getItem(QKEY)||'[]');}catch(e){return [];}};
+const qSet=a=>{try{localStorage.setItem(QKEY,JSON.stringify(a));}catch(e){} qShow();};
+function qShow(){const n=qGet().length;$('queueN').textContent=n;$('queueBar').classList.toggle('hidden',!n);}
+async function postSave(p){
+  const res=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'save',data:p})});
+  const j=await res.json(); if(!j.ok){const e=new Error(j.error||'บันทึกไม่สำเร็จ');e.server=true;throw e;} return j;
+}
+let flushing=false;
+async function flushQueue(){
+  if(flushing||!CONFIG.API_URL) return; const q=qGet(); if(!q.length) return;
+  flushing=true; const left=[]; let sent=0;
+  for(const p of q){ try{await postSave(p);sent++;}catch(e){ if(!e.server) left.push(p); /* ข้อมูลผิดจากเซิร์ฟเวอร์: ทิ้ง ไม่วนส่ง */ } }
+  qSet(left); flushing=false; if(sent) toast(`ส่งข้อมูลที่ค้างแล้ว ${sent} รายการ`);
+}
+async function save(){
+  const b=$('btnSave');
+  if(!CONFIG.API_URL){ console.log('PAYLOAD',lastPayload); toast('โหมดทดลอง: ยังไม่ได้ใส่ API_URL'); return; }
+  b.disabled=true; b.textContent='กำลังบันทึก...';
+  try{
+    const j=await postSave(lastPayload);
+    b.textContent='✅ บันทึกแล้ว';
+    $('saveInfo').innerHTML=`รหัส ${j.id}${j.screen_no>1?` · คัดกรองครั้งที่ ${j.screen_no} ในปีงบประมาณนี้`:''}`;
+    toast('บันทึกเรียบร้อย'); flushQueue();
+  }catch(err){
+    if(err.server){ b.disabled=false; b.textContent='💾 ลองบันทึกอีกครั้ง'; toast('บันทึกไม่สำเร็จ: '+err.message); return; }
+    qSet([...qGet(),lastPayload]);
+    b.textContent='📥 เก็บไว้ในเครื่องแล้ว'; toast('ไม่มีสัญญาณ: เก็บไว้ในเครื่อง จะส่งอัตโนมัติเมื่อออนไลน์');
+  }
+}
+$('btnFlush').onclick=flushQueue;
+window.addEventListener('online',flushQueue);
+
+function resetForNext(){
+  // เก็บข้อมูล อสม. ผู้บันทึกไว้ ล้างข้อมูลผู้รับการคัดกรอง
+  const keep={rt:rv('recorder_type'),n:$('osm_name').value,m:$('osm_moo').value,t:$('osm_tambon').value};
+  document.querySelectorAll('.step input').forEach(i=>{if(i.type==='radio'||i.type==='checkbox')i.checked=false;else i.value='';});
+  document.querySelectorAll('.step select').forEach(s=>s.value='');
+  ['osmYearBox','bpBox','nsaidBox','herbBox','nsaid_name','herb_other','supp_other'].forEach(id=>$(id).classList.add('hidden'));
+  ['nsaidDurBox','herbDurBox'].forEach(id=>$(id).classList.remove('hidden'));
+  $('bmiBox').textContent='BMI: –'; $('ageHint').textContent='';
+  if(keep.rt){document.querySelector(`input[name="recorder_type"][value="${keep.rt}"]`).checked=true;$('osm_name').value=keep.n;$('osm_moo').value=keep.m;$('osm_tambon').value=keep.t;$('osmBox').classList.toggle('hidden',keep.rt!=='osm');
+    if(keep.rt==='osm'){$('moo').value=keep.m;$('tambon').value=keep.t;}}
+  mooSelectSync('tambon','moo'); mooSelectSync('osm_tambon','osm_moo');
+  if(keep.rt==='osm'){$('moo').value=keep.m;mooSelectSync('tambon','moo');}
+  lastPayload=null; show(0);
+}
+
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3200);}
+
+show(0); qShow(); loadConfig().then(flushQueue);
+</script>
+</body>
+</html>
