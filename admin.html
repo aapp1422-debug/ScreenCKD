@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Dashboard คัดกรองความเสี่ยงโรคไต อสม. (MKIDs) อ.กุสุมาลย์</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --page:#f4f7f6; --surface:#fff; --ink:#191919; --ink2:#666; --line:#e3e8e7; --grid:#e7e7e7;
+  --pri:#0f766e; --pri-soft:#e0f2ef;
+  --s1:#257de0; --s2:#f47230;
+  --good:#0aac23; --warn:#fbb315; --serious:#f18a59; --crit:#dc3c3d; --gray:#b0bec5;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Sarabun',system-ui,sans-serif;background:var(--page);color:var(--ink);font-size:15px;line-height:1.5}
+header{background:var(--pri);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;flex:1}
+header .who{font-size:14px;opacity:.95}
+header button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.wrap{max-width:1280px;margin:0 auto;padding:14px}
+button{font:inherit;font-weight:600;border:0;border-radius:9px;padding:8px 14px;cursor:pointer}
+.btn{background:var(--pri);color:#fff}.btn2{background:#fff;color:var(--pri);border:1.5px solid var(--pri)}
+.btn-sm{padding:4px 10px;font-size:13px}
+input,select,textarea{font:inherit;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri)}
+.hidden{display:none!important}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.filters label{display:flex;flex-direction:column;font-size:12px;color:var(--ink2);gap:2px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px;border-bottom:2px solid var(--line)}
+.tab{background:none;color:var(--ink2);border-radius:8px 8px 0 0;padding:8px 14px;margin-bottom:-2px;border-bottom:2px solid transparent}
+.tab.on{color:var(--pri);border-bottom-color:var(--pri)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi .t{font-size:13px;color:var(--ink2)}.kpi .n{font-size:26px;font-weight:700;line-height:1.2}.kpi .s{font-size:12px;color:var(--ink2)}
+.kpi .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.card h3{font-size:15px;margin:0 0 2px}.card .sub{font-size:12px;color:var(--ink2);margin-bottom:8px}
+.chartbox{position:relative;height:280px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f7faf9;font-weight:600;position:sticky;top:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tscroll{overflow:auto;max-height:560px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:20px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.p-red{background:#fdecea;color:#b71c1c}.p-red i{background:var(--crit)}
+.p-orange{background:#fff1e6;color:#a84300}.p-orange i{background:var(--serious)}
+.p-yellow{background:#fff8dc;color:#7a5a00}.p-yellow i{background:var(--warn)}
+.p-green{background:#e8f5e9;color:#1b5e20}.p-green i{background:var(--good)}
+.p-gray{background:#eceff1;color:#455a64}
+.login{max-width:360px;margin:9vh auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
+.login h2{margin:0 0 4px;color:var(--pri);font-size:19px}
+.login input{width:100%;margin:6px 0 10px;font-size:17px;padding:10px}
+.err{color:var(--crit);font-size:14px;min-height:20px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:20;padding:12px}
+.modal .box{background:#fff;border-radius:14px;padding:18px;max-width:520px;width:100%;max-height:92vh;overflow:auto}
+.modal label{display:block;font-size:13px;color:var(--ink2);margin-top:10px}
+.modal input,.modal select,.modal textarea{width:100%}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#263238;color:#fff;padding:9px 16px;border-radius:10px;display:none;z-index:30}
+.muted{color:var(--ink2);font-size:12.5px}
+.xt td,.xt th{text-align:center}.xt td:first-child,.xt th:first-child{text-align:left}
+.loading{padding:40px;text-align:center;color:var(--ink2)}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}.chartbox{height:240px}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="vLogin" class="login">
+  <h2>🔐 เข้าสู่ระบบ Dashboard</h2>
+  <div class="muted">คัดกรองความเสี่ยงโรคไตเรื้อรัง (MKIDs + Thai CKD Risk Score) อ.กุสุมาลย์</div>
+  <div style="margin-top:14px">
+    <input id="lgUser" placeholder="username" autocomplete="username">
+    <input id="lgPin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN 6 หลัก" autocomplete="current-password">
+    <div class="err" id="lgErr"></div>
+    <button class="btn" style="width:100%;padding:11px" id="btnLogin">เข้าสู่ระบบ</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="vApp" class="hidden">
+<header>
+  <h1>📊 คัดกรองความเสี่ยงโรคไตเรื้อรัง อสม. อ.กุสุมาลย์</h1>
+  <span class="who" id="who"></span>
+  <button class="btn-sm" id="btnPin">เปลี่ยน PIN</button>
+  <button class="btn-sm" id="btnReload">↻ โหลดใหม่</button>
+  <button class="btn-sm" id="btnLogout">ออกจากระบบ</button>
+</header>
+<div class="wrap">
+  <div class="filters">
+    <label>ปีงบประมาณ<select id="fFy"></select></label>
+    <label id="fRpstWrap">รพ.สต.<select id="fRpst"></select></label>
+    <label>ตำบล<select id="fTambon"></select></label>
+    <label>หมู่<select id="fMoo"></select></label>
+    <label>ตั้งแต่<input type="date" id="fFrom"></label>
+    <label>ถึง<input type="date" id="fTo"></label>
+    <button class="btn2 btn-sm" id="btnClear">ล้างตัวกรอง</button>
+    <span class="muted" id="fInfo" style="margin-left:auto"></span>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-t="overview">ภาพรวม</button>
+    <button class="tab" data-t="area">รายหมู่บ้าน</button>
+    <button class="tab" data-t="follow">ติดตามกลุ่มเสี่ยง <span id="fuBadge"></span></button>
+    <button class="tab" data-t="records">ข้อมูลรายคน</button>
+    <button class="tab hidden" data-t="users" id="tabUsers">จัดการผู้ใช้</button>
+  </div>
+  <div id="loading" class="loading">กำลังโหลดข้อมูล...</div>
+
+  <!-- OVERVIEW -->
+  <section id="p-overview" class="panel">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="card"><h3 id="cTriTitle">ผลคัดกรองแยกตามหน่วยบริการ</h3><div class="sub">จำนวนคน แยกตามผลสี</div><div class="chartbox" id="cTriBox"><canvas id="cTri"></canvas></div></div>
+      <div class="card"><h3>จำนวนการคัดกรองรายเดือน</h3><div class="sub">ทุกครั้งที่บันทึก</div><div class="chartbox"><canvas id="cMonth"></canvas></div></div>
+      <div class="card"><h3>ปัจจัยเสี่ยงตามแบบ MKIDs</h3><div class="sub">% ของผู้ได้รับการคัดกรอง</div><div class="chartbox"><canvas id="cMk"></canvas></div></div>
+      <div class="card"><h3>ระดับ Thai CKD Risk Score</h3><div class="sub">โอกาสไตเสื่อมใน 10 ปี (จำนวนคน)</div><div class="chartbox"><canvas id="cCkd"></canvas></div></div>
+      <div class="card"><h3>การใช้ยาแก้ปวด/ยาชุด และสมุนไพร</h3><div class="sub">จำนวนคนแยกตามระดับการใช้</div><div class="chartbox"><canvas id="cUse"></canvas></div></div>
+      <div class="card"><h3>ชนิดสมุนไพร/ผลิตภัณฑ์ที่กิน</h3><div class="sub">จำนวนคน (เลือกได้หลายชนิด)</div><div class="chartbox"><canvas id="cHerb"></canvas></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>MKIDs × Thai CKD Risk Score</h3><div class="sub">จำนวนคน</div><div id="xtab"></div></div>
+      <div class="card"><h3>กลุ่มอายุ × ผลสี</h3><div class="sub">จำนวนคน</div><div id="agetab"></div></div>
+    </div>
+  </section>
+
+  <!-- AREA -->
+  <section id="p-area" class="panel hidden">
+    <div class="card"><h3>รายหมู่บ้าน</h3><div class="sub">ความครอบคลุม = อสม. ที่คัดกรองแล้ว ÷ จำนวน อสม. ทั้งหมดของหมู่บ้าน (จากชีต Villages)</div><div class="tscroll" id="vilTable"></div></div>
+    <div class="card"><h3>อายุงาน อสม. × ผลสี</h3><div class="sub">จำนวนคน</div><div class="tscroll" id="osmTable"></div></div>
+  </section>
+
+  <!-- FOLLOW -->
+  <section id="p-follow" class="panel hidden">
+    <div class="filters" style="margin-bottom:10px">
+      <label>ผลสี<select id="fuTri"><option value="ro">แดง + ส้ม</option><option value="red">แดง</option><option value="orange">ส้ม</option><option value="yellow">เหลือง</option></select></label>
+      <label>สถานะ<select id="fuSt"><option value="">ทั้งหมด</option></select></label>
+      <label>ค้นหา<input id="fuQ" placeholder="ชื่อ / บ้านเลขที่"></label>
+    </div>
+    <div class="card"><div class="tscroll" id="fuTable"></div></div>
+  </section>
+
+  <!-- RECORDS -->
+  <section id="p-records" class="panel hidden">
+    <div class="filters" style="margin-bottom:10px">
+      <label>ค้นหา<input id="rQ" placeholder="ชื่อ / นามสกุล / บ้านเลขที่"></label>
+      <label>ผลสี<select id="rTri"><option value="">ทั้งหมด</option><option value="red">แดง</option><option value="orange">ส้ม</option><option value="yellow">เหลือง</option><option value="green">เขียว</option></select></label>
+      <button class="btn btn-sm" id="btnCsv">⬇ ดาวน์โหลด CSV (ตามตัวกรอง)</button>
+      <span class="muted" id="rInfo"></span>
+    </div>
+    <div class="card"><div class="tscroll" id="recTable"></div></div>
+  </section>
+
+  <!-- USERS -->
+  <section id="p-users" class="panel hidden">
+    <div class="card">
+      <h3>เพิ่มผู้ใช้</h3>
+      <div class="filters" style="border:0;padding:0;margin:8px 0 0">
+        <label>username<input id="uUn" placeholder="a-z 0-9"></label>
+        <label>ชื่อ-สกุล<input id="uName"></label>
+        <label>สิทธิ์<select id="uRole"><option value="rpst">admin รพ.สต.</option><option value="district">admin อำเภอ</option></select></label>
+        <label id="uRpstWrap">รพ.สต.<select id="uRpst"></select></label>
+        <button class="btn btn-sm" id="btnAddUser">+ เพิ่ม</button>
+      </div>
+      <div class="muted" style="margin-top:6px">ระบบจะสุ่ม PIN 6 หลักให้ แจ้งผู้ใช้แล้วให้เปลี่ยน PIN เองหลังเข้าระบบ</div>
+    </div>
+    <div class="card"><div class="tscroll" id="userTable"></div></div>
+  </section>
+</div>
+</div>
+
+<div id="modal" class="modal hidden"><div class="box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CONFIG = { API_URL: '' };   // ใส่ URL Web App เดียวกับหน้าฟอร์ม (ลงท้าย /exec)
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TRI={red:{n:'แดง',c:'var(--crit)',hex:'#dc3c3d'},orange:{n:'ส้ม',c:'var(--serious)',hex:'#f18a59'},yellow:{n:'เหลือง',c:'var(--warn)',hex:'#fbb315'},green:{n:'เขียว',c:'var(--good)',hex:'#0aac23'}};
+const TRI_ORDER=['red','orange','yellow','green'];
+const pill=t=>TRI[t]?`<span class="pill p-${t}"><i></i>${TRI[t].n}</span>`:'';
+let S={token:null,user:null,meta:{},data:null,rows:[],charts:{}};
+
+/* ---------- API ---------- */
+async function api(action,payload={}){
+  const res=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:S.token,...payload})});
+  const j=await res.json();
+  if(j.error==='AUTH'){logout(true);throw new Error(j.message);}
+  if(!j.ok) throw new Error(j.error||'ผิดพลาด');
+  return j;
+}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3000);}
+const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},del:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
+
+/* ---------- LOGIN ---------- */
+$('btnLogin').onclick=async()=>{
+  $('lgErr').textContent=''; if(!CONFIG.API_URL){$('lgErr').textContent='ยังไม่ได้ใส่ API_URL';return;}
+  try{
+    const j=await api('login',{username:$('lgUser').value.trim(),pin:$('lgPin').value.trim()});
+    S.token=j.token;S.user=j.user;S.meta={rpsts:j.rpsts,fuStatus:j.fuStatus,fuResult:j.fuResult};
+    ss.set('mk_sess',JSON.stringify({token:S.token,user:S.user,meta:S.meta}));
+    enterApp();
+  }catch(e){$('lgErr').textContent=e.message;}
+};
+$('lgPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnLogin').click();});
+async function logout(expired){
+  if(!expired&&S.token){try{await api('logout');}catch(e){}}
+  ss.del('mk_sess');S.token=null;$('vApp').classList.add('hidden');$('vLogin').classList.remove('hidden');$('lgPin').value='';
+  if(expired)$('lgErr').textContent='หมดเวลาใช้งาน กรุณาเข้าสู่ระบบใหม่';
+}
+$('btnLogout').onclick=()=>logout(false);
+
+function enterApp(){
+  $('vLogin').classList.add('hidden');$('vApp').classList.remove('hidden');
+  const u=S.user; $('who').textContent=`${u.name} · ${u.role==='district'?'admin อำเภอ':'admin '+u.rpst}`;
+  $('fRpstWrap').classList.toggle('hidden',u.role!=='district');
+  $('tabUsers').classList.toggle('hidden',u.role!=='district');
+  $('fuSt').innerHTML='<option value="">ทั้งหมด</option>'+S.meta.fuStatus.map(s=>`<option>${s}</option>`).join('');
+  $('uRpst').innerHTML=S.meta.rpsts.map(r=>`<option>${r}</option>`).join('');
+  loadData();
+}
+
+/* ---------- DATA ---------- */
+async function loadData(fy){
+  $('loading').classList.remove('hidden');
+  try{
+    const j=await api('data',{fy:fy||$('fFy').value||''});
+    S.data=j;
+    S.rows=j.rows.map(r=>Object.fromEntries(j.fields.map((f,i)=>[f,r[i]])));
+    S.rows.forEach(r=>{r._key=[r.fname,r.lname,r.house_no,r.moo,r.tambon].map(x=>String(x??'').replace(/\s+/g,'').toLowerCase()).join('|');r._d=String(r.server_time||'').slice(0,10);});
+    buildFilters(j); render();
+  }catch(e){toast(e.message);}
+  $('loading').classList.add('hidden');
+}
+$('btnReload').onclick=()=>loadData();
+
+function buildFilters(j){
+  const fy=$('fFy'); const cur=String(j.fy);
+  const years=[...new Set([...j.years.map(String),cur])].filter(y=>y!=='all').sort().reverse();
+  fy.innerHTML=years.map(y=>`<option value="${y}">${y}</option>`).join('')+'<option value="all">ทุกปี</option>';
+  fy.value=cur;
+  const rp=$('fRpst'),keepR=rp.value; rp.innerHTML='<option value="">ทั้งหมด</option>'+S.meta.rpsts.map(r=>`<option>${r}</option>`).join('')+'<option>ยังไม่ระบุ</option>'; rp.value=keepR;
+  fillTambon();
+}
+function fillTambon(){
+  const t=$('fTambon'),keep=t.value; const ts=[...new Set(S.rows.filter(r=>!$('fRpst').value||r.rpst===$('fRpst').value).map(r=>r.tambon).concat(S.data.villages.map(v=>v.tambon)))].filter(Boolean).sort();
+  t.innerHTML='<option value="">ทั้งหมด</option>'+ts.map(x=>`<option>${x}</option>`).join(''); t.value=ts.includes(keep)?keep:''; fillMoo();
+}
+function fillMoo(){
+  const m=$('fMoo'),keep=m.value,tb=$('fTambon').value;
+  const ms=[...new Set(S.rows.filter(r=>!tb||r.tambon===tb).map(r=>Number(r.moo)).filter(Boolean))].sort((a,b)=>a-b);
+  m.innerHTML='<option value="">ทั้งหมด</option>'+ms.map(x=>`<option value="${x}">${x}</option>`).join(''); m.value=ms.map(String).includes(keep)?keep:'';
+}
+$('fFy').onchange=()=>loadData($('fFy').value);
+$('fRpst').onchange=()=>{fillTambon();render();};
+$('fTambon').onchange=()=>{fillMoo();render();};
+['fMoo','fFrom','fTo'].forEach(id=>$(id).onchange=render);
+$('btnClear').onclick=()=>{['fRpst','fTambon','fMoo','fFrom','fTo'].forEach(id=>$(id).value='');fillTambon();render();};
+
+function filtered(){
+  const rp=$('fRpst').value,tb=$('fTambon').value,mo=$('fMoo').value,fr=$('fFrom').value,to=$('fTo').value;
+  return S.rows.filter(r=>(!rp||r.rpst===rp)&&(!tb||r.tambon===tb)&&(!mo||String(r.moo)===mo)&&(!fr||r._d>=fr)&&(!to||r._d<=to));
+}
+function latestPerPerson(rows){
+  const m=new Map(); rows.forEach(r=>{const o=m.get(r._key);if(!o||String(r.server_time)>String(o.server_time))m.set(r._key,r);}); return [...m.values()];
+}
+const pct=(a,b)=>b?(100*a/b).toFixed(1):'0.0';
+
+/* ---------- RENDER ---------- */
+let curTab='overview';
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));curTab=b.dataset.t;document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('hidden',p.id!=='p-'+curTab));render();});
+
+function render(){
+  if(!S.data) return;
+  const all=filtered(), P=latestPerPerson(all);
+  $('fInfo').textContent=`${P.length.toLocaleString()} คน · ${all.length.toLocaleString()} ครั้ง`;
+  const pend=P.filter(r=>(r.triage==='red'||r.triage==='orange')&&(!r.fu_status||r.fu_status==='รอติดตาม')).length;
+  $('fuBadge').innerHTML=pend?`<span class="pill p-red">${pend}</span>`:'';
+  if(curTab==='overview') renderOverview(P,all);
+  if(curTab==='area') renderArea(P,all);
+  if(curTab==='follow') renderFollow(P);
+  if(curTab==='records') renderRecords(all);
+  if(curTab==='users') loadUsers();
+}
+
+function vilTargets(){
+  const rp=$('fRpst').value,tb=$('fTambon').value,mo=$('fMoo').value;
+  return S.data.villages.filter(v=>(!rp||v.rpst===rp)&&(!tb||v.tambon===tb)&&(!mo||String(v.moo)===mo));
+}
+
+function renderOverview(P,all){
+  const n=P.length, c=t=>P.filter(r=>r.triage===t).length;
+  const target=vilTargets().reduce((a,v)=>a+(v.target||0),0);
+  const mk7=P.filter(r=>Number(r.mk_score)>=7).length;
+  const ckdHi=P.filter(r=>r.ckd_level==='สูง'||r.ckd_level==='สูงมาก').length;
+  const bpPend=P.filter(r=>r.ckd_complete!==true).length;
+  const ns=P.filter(r=>r.nsaid===true).length, hb=P.filter(r=>r.herb===true).length;
+  const fuDone=P.filter(r=>(r.triage==='red'||r.triage==='orange')&&r.fu_status&&r.fu_status!=='รอติดตาม').length;
+  const ro=c('red')+c('orange'); const ckdFound=P.filter(r=>r.fu_result==='พบโรคไตเรื้อรัง (CKD)').length;
+  const K=(t,v,s,dot)=>`<div class="kpi"><div class="t">${dot?`<span class="dot" style="background:${dot}"></span>`:''}${t}</div><div class="n">${v}</div><div class="s">${s||''}</div></div>`;
+  $('kpis').innerHTML=
+    K('อสม. คัดกรองแล้ว',n.toLocaleString()+' คน',target?`ครอบคลุม ${pct(n,target)}% ของ อสม. ทั้งหมด ${target.toLocaleString()} คน`:'ยังไม่ได้ใส่จำนวน อสม. ในชีต Villages')+
+    TRI_ORDER.map(t=>K(TRI[t].n,c(t).toLocaleString(),pct(c(t),n)+'%',TRI[t].c)).join('')+
+    K('MKIDs ≥ 7',mk7.toLocaleString(),pct(mk7,n)+'%')+
+    K('Thai CKD สูง/สูงมาก',ckdHi.toLocaleString(),pct(ckdHi,n)+'% · รอวัดความดัน '+bpPend)+
+    K('ใช้ยาแก้ปวด/ยาชุด ≥7 วัน',ns.toLocaleString(),pct(ns,n)+'%')+
+    K('ใช้สมุนไพร/อาหารเสริม ≥7 วัน',hb.toLocaleString(),pct(hb,n)+'%')+
+    K('ติดตามแดง+ส้มแล้ว',`${fuDone}/${ro}`,pct(fuDone,ro)+'% · พบ CKD '+ckdFound+' คน');
+
+  // 1 triage by unit
+  const byR=$('fRpst').value||S.user.role!=='district';
+  const unitOf=r=>byR?`ม.${r.moo} ${r.tambon}`:(r.rpst||'ยังไม่ระบุ');
+  const units=[...new Set(P.map(unitOf))].sort((a,b)=>byR?(a.localeCompare(b,'th',{numeric:true})):a.localeCompare(b,'th'));
+  $('cTriTitle').textContent=byR?'ผลคัดกรองแยกตามหมู่บ้าน':'ผลคัดกรองแยกตามหน่วยบริการ';
+  $('cTriBox').style.height=Math.max(260,units.length*26+70)+'px';
+  chart('cTri',{type:'bar',data:{labels:units,datasets:TRI_ORDER.map(t=>({label:TRI[t].n,data:units.map(u=>P.filter(r=>unitOf(r)===u&&r.triage===t).length),backgroundColor:TRI[t].hex,borderColor:'#fff',borderWidth:{left:0,right:2,top:0,bottom:0},borderSkipped:false,borderRadius:0,barThickness:16}))},
+    options:{indexAxis:'y',scales:{x:{stacked:true,...ax()},y:{stacked:true,...ax(true)}},plugins:{legend:leg()}}});
+
+  // 2 monthly
+  const months=[...new Set(all.map(r=>r._d.slice(0,7)))].filter(Boolean).sort();
+  chart('cMonth',{type:'bar',data:{labels:months.map(thMonth),datasets:[{label:'ครั้ง',data:months.map(m=>all.filter(r=>r._d.startsWith(m)).length),backgroundColor:'#257de0',borderRadius:{topLeft:4,topRight:4},maxBarThickness:36}]},
+    options:{scales:{x:ax(true),y:ax()},plugins:{legend:{display:false}}}});
+
+  // 3 MKIDs items
+  const items=[['อายุ ≥ 40 ปี',r=>Number(r.mk3_pts)>0],['เบาหวาน',r=>r.mk4===true],['ความดันสูง',r=>r.mk5===true],['ปัสสาวะกลางคืน ≥3 ครั้ง',r=>r.mk8===true],['ปัสสาวะเป็นฟอง',r=>r.mk6===true],['บวม',r=>r.mk7===true],['นิ่ว/เม็ดทราย',r=>r.mk2===true],['ปัสสาวะสีน้ำล้างเนื้อ',r=>r.mk1===true]];
+  chart('cMk',{type:'bar',data:{labels:items.map(i=>i[0]),datasets:[{label:'%',data:items.map(i=>+pct(P.filter(i[1]).length,n)),backgroundColor:'#257de0',borderRadius:{topRight:4,bottomRight:4},barThickness:16}]},
+    options:{indexAxis:'y',scales:{x:{...ax(),max:100,ticks:{callback:v=>v+'%',color:'#666'}},y:ax(true)},plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>` ${x.raw}% (${P.filter(items[x.dataIndex][1]).length} คน)`}}}}});
+
+  // 4 CKD levels (ordinal: sequential blue) + pending gray
+  const lv=['ต่ำ','ปานกลาง','สูง','สูงมาก','รอวัดความดัน'];
+  chart('cCkd',{type:'bar',data:{labels:lv,datasets:[{label:'คน',data:lv.map(l=>P.filter(r=>r.ckd_level===l).length),backgroundColor:['#84b9f3','#338ced','#1b64be','#0e3d7e','#c2c2c2'],borderRadius:{topLeft:4,topRight:4},maxBarThickness:56}]},
+    options:{scales:{x:ax(true),y:ax()},plugins:{legend:{display:false}}}});
+
+  // 5 use levels
+  const ul=['ไม่ใช้','น้อย','ปานกลาง','มาก'];
+  const cnt=(f,l)=>P.filter(r=>l==='ไม่ใช้'?r[f]!==true:(r[f]===true&&r[f+'_level']===l)).length;
+  chart('cUse',{type:'bar',data:{labels:ul,datasets:[{label:'ยาแก้ปวด/ยาชุด',data:ul.map(l=>cnt('nsaid',l)),backgroundColor:'#257de0',borderRadius:{topLeft:4,topRight:4},maxBarThickness:34},{label:'สมุนไพร/อาหารเสริม',data:ul.map(l=>cnt('herb',l)),backgroundColor:'#f47230',borderRadius:{topLeft:4,topRight:4},maxBarThickness:34}]},
+    options:{scales:{x:ax(true),y:ax()},plugins:{legend:leg()}}});
+
+  // 6 herb types
+  const hc={}; P.forEach(r=>String(r.herb_types||'').split(',').map(s=>s.trim()).filter(Boolean).forEach(h=>hc[h]=(hc[h]||0)+1));
+  const hk=Object.keys(hc).sort((a,b)=>hc[b]-hc[a]);
+  chart('cHerb',{type:'bar',data:{labels:hk,datasets:[{label:'คน',data:hk.map(k=>hc[k]),backgroundColor:'#257de0',borderRadius:{topRight:4,bottomRight:4},barThickness:16}]},
+    options:{indexAxis:'y',scales:{x:ax(),y:ax(true)},plugins:{legend:{display:false}}}});
+
+  // cross tabs
+  const xr=[['MKIDs ≥ 7',r=>Number(r.mk_score)>=7],['MKIDs < 7',r=>Number(r.mk_score)<7]];
+  $('xtab').innerHTML=`<table class="xt"><tr><th></th>${lv.map(l=>`<th>${l}</th>`).join('')}<th>รวม</th></tr>`+
+    xr.map(([nm,f])=>`<tr><td><b>${nm}</b></td>${lv.map(l=>`<td class="num">${P.filter(r=>f(r)&&r.ckd_level===l).length}</td>`).join('')}<td class="num"><b>${P.filter(f).length}</b></td></tr>`).join('')+`</table>`;
+  const ag=[['35–39',35,39],['40–49',40,49],['50–59',50,59],['60–69',60,69],['70+',70,200]];
+  $('agetab').innerHTML=`<table class="xt"><tr><th>อายุ</th>${TRI_ORDER.map(t=>`<th>${pill(t)}</th>`).join('')}<th>รวม</th></tr>`+
+    ag.map(([nm,a,b])=>{const g=P.filter(r=>r.age>=a&&r.age<=b);return `<tr><td>${nm}</td>${TRI_ORDER.map(t=>`<td class="num">${g.filter(r=>r.triage===t).length}</td>`).join('')}<td class="num"><b>${g.length}</b></td></tr>`;}).join('')+`</table>`;
+}
+const thM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function thMonth(ym){const [y,m]=ym.split('-');return thM[+m-1]+' '+String(+y+543).slice(2);}
+function thDate(d){if(!d)return '';const [y,m,dd]=String(d).slice(0,10).split('-');return `${+dd} ${thM[+m-1]} ${String(+y+543).slice(2)}`;}
+function ax(cat){return {grid:{display:!cat,color:'#e7e7e7',drawTicks:false},border:{color:'#c2c2c2'},ticks:{color:'#666',font:{family:'Sarabun',size:12},precision:0,padding:6}};}
+function leg(){return {position:'top',align:'start',labels:{boxWidth:10,boxHeight:10,usePointStyle:true,pointStyle:'circle',color:'#666',font:{family:'Sarabun'}}};}
+function chart(id,cfg){
+  if(typeof Chart==='undefined') return;
+  cfg.options={responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'nearest',intersect:false,axis:cfg.options.indexAxis==='y'?'y':'x'},...cfg.options};
+  cfg.options.plugins={...cfg.options.plugins,tooltip:{backgroundColor:'#191919',titleFont:{family:'Sarabun'},bodyFont:{family:'Sarabun'},...(cfg.options.plugins.tooltip||{})}};
+  if(S.charts[id]) S.charts[id].destroy();
+  S.charts[id]=new Chart($(id),cfg);
+}
+
+/* ---------- AREA ---------- */
+function renderArea(P,all){
+  const vs=vilTargets(); const key=(t,m)=>t+'|'+Number(m);
+  const rowsV=new Map(vs.map(v=>[key(v.tambon,v.moo),{...v,list:[]}]));
+  P.forEach(r=>{const k=key(r.tambon,r.moo);if(!rowsV.has(k))rowsV.set(k,{tambon:r.tambon,moo:Number(r.moo),name:r.village||'',rpst:r.rpst,target:0,list:[]});rowsV.get(k).list.push(r);});
+  const arr=[...rowsV.values()].sort((a,b)=>a.tambon.localeCompare(b.tambon,'th')||a.moo-b.moo);
+  const tot={t:0,n:0,c:{red:0,orange:0,yellow:0,green:0}};
+  $('vilTable').innerHTML=`<table><tr><th>ตำบล</th><th class="num">หมู่</th><th>บ้าน</th><th>รพ.สต.</th><th class="num">อสม. ทั้งหมด</th><th class="num">คัดกรองแล้ว</th><th class="num">ครอบคลุม</th>${TRI_ORDER.map(t=>`<th class="num">${pill(t)}</th>`).join('')}</tr>`+
+    arr.map(v=>{const n=v.list.length;tot.t+=v.target||0;tot.n+=n;const cs=TRI_ORDER.map(t=>{const x=v.list.filter(r=>r.triage===t).length;tot.c[t]+=x;return `<td class="num">${x||''}</td>`;}).join('');
+      return `<tr><td>${esc(v.tambon)}</td><td class="num">${v.moo}</td><td>${esc(v.name&&!v.name.startsWith('(')?v.name:'')}</td><td>${esc(v.rpst)}</td><td class="num">${v.target||'–'}</td><td class="num">${n}</td><td class="num">${v.target?pct(n,v.target)+'%':'–'}</td>${cs}</tr>`;}).join('')+
+    `<tr><th colspan="4">รวม</th><th class="num">${tot.t||'–'}</th><th class="num">${tot.n}</th><th class="num">${tot.t?pct(tot.n,tot.t)+'%':'–'}</th>${TRI_ORDER.map(t=>`<th class="num">${tot.c[t]}</th>`).join('')}</tr></table>`;
+  const yg=[['น้อยกว่า 5 ปี',0,4.99],['5–9 ปี',5,9.99],['10–19 ปี',10,19.99],['20 ปีขึ้นไป',20,99],['ไม่ระบุ',null,null]];
+  $('osmTable').innerHTML=`<table class="xt"><tr><th>อายุงาน</th>${TRI_ORDER.map(t=>`<th>${pill(t)}</th>`).join('')}<th>รวม</th><th>MKIDs ≥ 7</th></tr>`+
+    yg.map(([nm,a,b])=>{const g=P.filter(r=>a===null?(r.osm_years===''||r.osm_years==null):(r.osm_years!==''&&r.osm_years!=null&&Number(r.osm_years)>=a&&Number(r.osm_years)<=b));
+      if(a===null&&!g.length) return '';
+      return `<tr><td>${nm}</td>${TRI_ORDER.map(t=>`<td class="num">${g.filter(r=>r.triage===t).length}</td>`).join('')}<td class="num"><b>${g.length}</b></td><td class="num">${pct(g.filter(r=>Number(r.mk_score)>=7).length,g.length)}%</td></tr>`;}).join('')+'</table>';
+}
+
+/* ---------- FOLLOW ---------- */
+['fuTri','fuSt'].forEach(id=>$(id).onchange=()=>render()); $('fuQ').oninput=()=>render();
+function renderFollow(P){
+  const tf=$('fuTri').value, st=$('fuSt').value, q=$('fuQ').value.trim().toLowerCase();
+  const L=P.filter(r=>(tf==='ro'?(r.triage==='red'||r.triage==='orange'):r.triage===tf)&&(!st||(r.fu_status||'รอติดตาม')===st)&&(!q||`${r.fname} ${r.lname} ${r.house_no}`.toLowerCase().includes(q)))
+    .sort((a,b)=>TRI_ORDER.indexOf(a.triage)-TRI_ORDER.indexOf(b.triage)||String(a.server_time).localeCompare(String(b.server_time)));
+  $('fuTable').innerHTML=L.length?`<table><tr><th>ผล</th><th>ชื่อ-สกุล</th><th class="num">อายุ</th><th>ที่อยู่</th><th>โทร</th><th>เหตุผล</th><th>คัดกรอง</th><th>สถานะ</th><th>ผลตรวจ</th><th></th></tr>`+
+    L.map(r=>`<tr><td>${pill(r.triage)}</td><td>${esc(r.fname)} ${esc(r.lname)}</td><td class="num">${r.age}</td><td>${esc(r.house_no)} ม.${r.moo} ต.${esc(r.tambon)}<div class="muted">${esc(r.rpst)}</div></td>
+      <td>${r.phone?`<a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>`:''}</td><td class="muted" style="max-width:280px">${esc(r.reasons)}</td><td>${thDate(r._d)}</td>
+      <td><span class="pill ${(!r.fu_status||r.fu_status==='รอติดตาม')?'p-gray':'p-green'}">${esc(r.fu_status||'รอติดตาม')}</span>${r.fu_date?`<div class="muted">${thDate(r.fu_date)}</div>`:''}</td>
+      <td>${esc(r.fu_result||'')}${r.fu_egfr!==''&&r.fu_egfr!=null?`<div class="muted">eGFR ${esc(r.fu_egfr)}</div>`:''}</td>
+      <td><button class="btn2 btn-sm" onclick="openFu('${esc(r.id)}')">บันทึก</button></td></tr>`).join('')+'</table>'
+    :'<div class="muted">ไม่มีรายการ</div>';
+}
+function openFu(id){
+  const r=S.rows.find(x=>x.id===id); if(!r) return;
+  const today=new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
+  $('modalBox').innerHTML=`<h3 style="margin:0">${pill(r.triage)} ${esc(r.fname)} ${esc(r.lname)}</h3>
+    <div class="muted">อายุ ${r.age} · ${esc(r.house_no)} ม.${r.moo} ต.${esc(r.tambon)} · MKIDs ${r.mk_score} · Thai CKD ${r.ckd_complete===true?r.ckd_score+' ('+esc(r.ckd_level)+')':'รอวัดความดัน'}</div>
+    <div class="muted" style="margin-top:4px">${esc(r.reasons)}</div>
+    <label>สถานะ<select id="mSt">${S.meta.fuStatus.map(s=>`<option ${s===(r.fu_status||'รอติดตาม')?'selected':''}>${s}</option>`).join('')}</select></label>
+    <label>วันที่ติดตาม<input type="date" id="mDate" value="${esc(String(r.fu_date||'').slice(0,10)||today)}"></label>
+    <label>ผลตรวจ<select id="mRes">${S.meta.fuResult.map(s=>`<option value="${s}" ${s===(r.fu_result||'')?'selected':''}>${s||'-- ยังไม่มี --'}</option>`).join('')}</select></label>
+    <label>eGFR (mL/min/1.73m²)<input type="number" id="mEgfr" step="0.1" value="${esc(r.fu_egfr??'')}"></label>
+    <label>บันทึกเพิ่มเติม<textarea id="mNote" rows="3">${esc(r.fu_note||'')}</textarea></label>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" style="flex:1" id="mSave">บันทึก</button><button class="btn2" onclick="closeModal()">ยกเลิก</button></div>`;
+  $('modal').classList.remove('hidden');
+  $('mSave').onclick=async()=>{
+    const b={id,status:$('mSt').value,date:$('mDate').value,result:$('mRes').value,egfr:$('mEgfr').value,note:$('mNote').value};
+    $('mSave').disabled=true;
+    try{await api('followup',b);Object.assign(r,{fu_status:b.status,fu_date:b.date,fu_result:b.result,fu_egfr:b.egfr,fu_note:b.note,fu_by:S.user.name});closeModal();render();toast('บันทึกการติดตามแล้ว');}
+    catch(e){toast(e.message);$('mSave').disabled=false;}
+  };
+}
+function closeModal(){$('modal').classList.add('hidden');}
+$('modal').onclick=e=>{if(e.target.id==='modal')closeModal();};
+
+/* ---------- RECORDS ---------- */
+$('rQ').oninput=()=>render(); $('rTri').onchange=()=>render();
+function recFiltered(all){const q=$('rQ').value.trim().toLowerCase(),t=$('rTri').value;return all.filter(r=>(!t||r.triage===t)&&(!q||`${r.fname} ${r.lname} ${r.house_no}`.toLowerCase().includes(q)));}
+function renderRecords(all){
+  const L=recFiltered(all).sort((a,b)=>String(b.server_time).localeCompare(String(a.server_time)));
+  $('rInfo').textContent=`${L.length} รายการ`+(L.length>300?' (แสดง 300 รายการล่าสุด — ใช้ CSV เพื่อดูทั้งหมด)':'');
+  $('recTable').innerHTML=`<table><tr><th>วันที่</th><th>ผล</th><th>ชื่อ-สกุล</th><th class="num">อายุ</th><th>เพศ</th><th>ที่อยู่</th><th class="num">MKIDs</th><th>Thai CKD</th><th class="num">BMI</th><th>BP</th><th>ยาแก้ปวด</th><th>สมุนไพร</th><th class="num">อายุงาน อสม.</th><th class="num">ครั้งที่</th></tr>`+
+    L.slice(0,300).map(r=>`<tr><td>${thDate(r._d)}</td><td>${pill(r.triage)}</td><td>${esc(r.fname)} ${esc(r.lname)}</td><td class="num">${r.age}</td><td>${esc(r.sex)}</td><td>${esc(r.house_no)} ม.${r.moo} ต.${esc(r.tambon)}</td>
+      <td class="num">${r.mk_score}</td><td>${r.ckd_complete===true?r.ckd_score+' '+esc(r.ckd_level):'<span class="muted">รอวัด BP</span>'}</td><td class="num">${r.bmi||''}</td><td>${r.sbp?r.sbp+'/'+r.dbp:''}</td>
+      <td>${r.nsaid===true?esc(r.nsaid_level):''}</td><td>${r.herb===true?esc(r.herb_level):''}</td><td class="num">${esc(r.osm_years)}</td><td class="num">${r.screen_no}</td></tr>`).join('')+'</table>';
+}
+$('btnCsv').onclick=()=>{
+  const L=recFiltered(filtered()); const f=S.data.fields;
+  const q=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  const csv='\ufeff'+f.join(',')+'\n'+L.map(r=>f.map(k=>q(r[k])).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download=`MKIDs_${$('fFy').value}_${new Date().toISOString().slice(0,10)}.csv`;a.click();
+};
+
+/* ---------- USERS ---------- */
+$('uRole').onchange=()=>$('uRpstWrap').classList.toggle('hidden',$('uRole').value==='district');
+async function loadUsers(){
+  try{const j=await api('users',{op:'list'});
+    $('userTable').innerHTML=`<table><tr><th>username</th><th>ชื่อ</th><th>สิทธิ์</th><th>รพ.สต.</th><th>สถานะ</th><th>เข้าใช้ล่าสุด</th><th></th></tr>`+
+      j.users.map(u=>`<tr><td>${esc(u.username)}</td><td>${esc(u.name)}</td><td>${u.role==='district'?'admin อำเภอ':'admin รพ.สต.'}</td><td>${esc(u.rpst)}</td>
+      <td>${u.active?'<span class="pill p-green">ใช้งาน</span>':'<span class="pill p-gray">ปิด</span>'}</td><td>${esc(u.last)}</td>
+      <td><button class="btn2 btn-sm" onclick="uOp('reset','${esc(u.username)}')">รีเซ็ต PIN</button> <button class="btn2 btn-sm" onclick="uOp('toggle','${esc(u.username)}')">${u.active?'ปิด':'เปิด'}</button></td></tr>`).join('')+'</table>';
+  }catch(e){toast(e.message);}
+}
+function showPin(un,pin){$('modalBox').innerHTML=`<h3 style="margin-top:0">PIN ของ ${esc(un)}</h3><div style="font-size:34px;font-weight:700;letter-spacing:6px;text-align:center;margin:12px 0">${pin}</div><div class="muted">แจ้ง PIN นี้กับผู้ใช้โดยตรง ระบบจะไม่แสดงซ้ำอีก ให้ผู้ใช้เปลี่ยน PIN หลังเข้าระบบ</div><button class="btn" style="width:100%;margin-top:14px" onclick="closeModal()">ปิด</button>`;$('modal').classList.remove('hidden');}
+async function uOp(op,un){
+  if(op==='reset'&&!confirm('รีเซ็ต PIN ของ '+un+' ?'))return;
+  try{const j=await api('users',{op,username:un});if(j.pin)showPin(un,j.pin);loadUsers();}catch(e){toast(e.message);}
+}
+$('btnAddUser').onclick=async()=>{
+  try{const un=$('uUn').value.trim().toLowerCase();const j=await api('users',{op:'add',username:un,name:$('uName').value.trim(),role:$('uRole').value,rpst:$('uRpst').value});
+    $('uUn').value='';$('uName').value='';showPin(un,j.pin);loadUsers();}catch(e){toast(e.message);}
+};
+$('btnPin').onclick=()=>{
+  $('modalBox').innerHTML=`<h3 style="margin-top:0">เปลี่ยน PIN</h3><label>PIN เดิม<input type="password" inputmode="numeric" maxlength="6" id="pOld"></label><label>PIN ใหม่ (ตัวเลข 6 หลัก)<input type="password" inputmode="numeric" maxlength="6" id="pNew"></label>
+  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" style="flex:1" id="pSave">บันทึก</button><button class="btn2" onclick="closeModal()">ยกเลิก</button></div>`;
+  $('modal').classList.remove('hidden');
+  $('pSave').onclick=async()=>{try{await api('changePin',{oldPin:$('pOld').value,newPin:$('pNew').value});closeModal();toast('เปลี่ยน PIN แล้ว');}catch(e){toast(e.message);}};
+};
+
+/* ---------- START ---------- */
+(()=>{const s=ss.get('mk_sess');if(s){try{const o=JSON.parse(s);S.token=o.token;S.user=o.user;S.meta=o.meta;enterApp();}catch(e){}}})();
+</script>
+</body>
+</html>

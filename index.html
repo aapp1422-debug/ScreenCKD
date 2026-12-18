@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>คัดกรองความเสี่ยงโรคไตเรื้อรัง (MKIDs + Thai CKD Risk Score) อ.กุสุมาลย์</title>
+<title>คัดกรองความเสี่ยงโรคไตเรื้อรัง อสม. (MKIDs + Thai CKD Risk Score) อ.กุสุมาลย์</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -82,7 +82,7 @@ ul.adv li{margin:6px 0}
 <body>
 <header>
   <h1>แบบคัดกรองความเสี่ยงโรคไตวายเรื้อรัง (MKIDs)<br>ร่วมกับ Thai CKD Risk Score</h1>
-  <p>สำหรับประชาชนอายุ 35 ปีขึ้นไป · อำเภอกุสุมาลย์ จังหวัดสกลนคร</p>
+  <p>สำหรับอาสาสมัครสาธารณสุขประจำหมู่บ้าน (อสม.) · อำเภอกุสุมาลย์ จังหวัดสกลนคร</p>
 </header>
 
 <div class="wrap">
@@ -94,28 +94,17 @@ ul.adv li{margin:6px 0}
   <div class="progress" id="progress"></div>
   <div class="steplabel" id="steplabel"></div>
 
-  <!-- STEP 0 : ผู้บันทึก + ยินยอม -->
-  <section class="step" data-title="ผู้บันทึกข้อมูล">
+  <!-- STEP 0 : ยินยอม -->
+  <section class="step" data-title="ความยินยอม">
     <div class="card">
-      <h2>ใครเป็นผู้กรอกแบบคัดกรองนี้</h2>
-      <div class="opts">
-        <label class="opt block"><input type="radio" name="recorder_type" value="self"><span>👤 คัดกรองตนเอง</span></label>
-        <label class="opt block"><input type="radio" name="recorder_type" value="osm"><span>🩺 อสม. บันทึกให้ประชาชน</span></label>
-      </div>
-      <div id="osmBox" class="sub hidden">
-        <label class="f">ชื่อ-นามสกุล อสม. ผู้บันทึก</label>
-        <input type="text" id="osm_name" autocomplete="name">
-        <div class="row">
-          <div><label class="f">หมู่ที่ (ที่รับผิดชอบ)</label><input type="number" id="osm_moo" inputmode="numeric" min="1" max="30"><select id="osm_mooSel" class="hidden"></select></div>
-          <div><label class="f">ตำบล</label><select id="osm_tambon"></select></div>
-        </div>
-      </div>
+      <h2>แบบคัดกรองความเสี่ยงโรคไตเรื้อรังสำหรับ อสม.</h2>
+      <div style="font-size:16px">ใช้เวลาประมาณ 5 นาที มี 4 ส่วน: ข้อมูลทั่วไป · น้ำหนัก ส่วนสูง รอบเอว ความดัน · การใช้ยาแก้ปวดและสมุนไพร · ความเสี่ยงโรคไต 8 ข้อ<br>เมื่อตอบครบ จะแสดงผลและคำแนะนำทันที</div>
     </div>
     <div class="card consent">
       <b>การเก็บข้อมูลส่วนบุคคล</b><br>
-      ข้อมูลในแบบคัดกรองนี้ (ชื่อ ที่อยู่ ข้อมูลสุขภาพ) จะใช้เพื่อประเมินความเสี่ยง แจ้งผล ให้คำแนะนำ และให้เจ้าหน้าที่สาธารณสุขในอำเภอกุสุมาลย์ติดตามดูแลเท่านั้น จะไม่เปิดเผยต่อบุคคลภายนอก
+      ข้อมูลในแบบคัดกรองนี้ (ชื่อ ที่อยู่ ข้อมูลสุขภาพ) จะใช้เพื่อประเมินความเสี่ยง แจ้งผล ให้คำแนะนำ และให้เจ้าหน้าที่สาธารณสุขในอำเภอกุสุมาลย์ติดตามดูแลสุขภาพ อสม. เท่านั้น จะไม่เปิดเผยต่อบุคคลภายนอก
       <div style="margin-top:10px">
-        <label class="opt block"><input type="checkbox" id="consent"><span>✅ ผู้รับการคัดกรองยินยอมให้เก็บและใช้ข้อมูลตามข้างต้น</span></label>
+        <label class="opt block"><input type="checkbox" id="consent"><span>✅ ข้าพเจ้ายินยอมให้เก็บและใช้ข้อมูลตามข้างต้น</span></label>
       </div>
     </div>
   </section>
@@ -123,7 +112,7 @@ ul.adv li{margin:6px 0}
   <!-- STEP 1 : ข้อมูลทั่วไป -->
   <section class="step" data-title="ข้อมูลทั่วไป">
     <div class="card">
-      <h2>ข้อมูลผู้รับการคัดกรอง</h2>
+      <h2>ข้อมูล อสม. ผู้รับการคัดกรอง</h2>
       <div class="row">
         <div><label class="f">ชื่อ</label><input type="text" id="fname"></div>
         <div><label class="f">นามสกุล</label><input type="text" id="lname"></div>
@@ -144,11 +133,8 @@ ul.adv li{margin:6px 0}
       <div class="hint">อำเภอกุสุมาลย์ จังหวัดสกลนคร</div>
       <label class="f">เบอร์โทรศัพท์ (ถ้ามี)</label>
       <input type="tel" id="phone" inputmode="tel" maxlength="10" placeholder="เพื่อให้เจ้าหน้าที่ติดต่อกลับ">
-      <label class="f">ผู้รับการคัดกรองเป็น อสม. หรือไม่</label>
-      <div class="opts"><label class="opt"><input type="radio" name="is_osm" value="N"><span>ไม่ใช่</span></label><label class="opt"><input type="radio" name="is_osm" value="Y"><span>เป็น อสม.</span></label></div>
-      <div id="osmYearBox" class="sub hidden">
-        <label class="f">ระยะเวลาที่ทำงาน อสม. มา (ปี)</label><input type="number" id="osm_years" inputmode="numeric" min="0" max="60">
-      </div>
+      <label class="f">ระยะเวลาที่ทำงาน อสม. มา (ปี)</label><input type="number" id="osm_years" inputmode="numeric" min="0" max="60">
+      <div class="hint">ถ้าไม่ถึง 1 ปี ให้ใส่ 0</div>
     </div>
   </section>
 
@@ -241,7 +227,7 @@ ul.adv li{margin:6px 0}
 <script>
 /* ================= CONFIG ================= */
 const CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbwr-lQS1c8FfL1MsL4lqxPvjEXZ6KTF4ZpNjIYAWEsQ7Isuxk2wYo-ASiIVBR-aIGdRSg/exec',            // ใส่ URL Web App ของ Apps Script (ลงท้าย /exec)
+  API_URL: '',            // ใส่ URL Web App ของ Apps Script (ลงท้าย /exec)
   TAMBONS: ['กุสุมาลย์','นาโพธิ์','นาเพียง','โพธิไพศาล','อุ่มจาน'],
   HERBS: ['แห้ม','เถาวัลย์เปรียง','รางจืด','หญ้าหนวดแมว','มะรุมแคปซูล','เห็ดหลินจือ','สมุนไพรอื่น ๆ','ผลิตภัณฑ์เสริมอาหาร'],
   MIN_AGE: 35
@@ -362,7 +348,7 @@ const steps=[...document.querySelectorAll('.step')];
 let cur=0, lastPayload=null;
 
 function fillSelect(el){ el.innerHTML='<option value="">-- เลือก --</option>'+CONFIG.TAMBONS.map(t=>`<option>${t}</option>`).join(''); }
-fillSelect($('tambon')); fillSelect($('osm_tambon'));
+fillSelect($('tambon'));
 function freqBlock(px,what){
   return `<label class="f">ในรอบปีที่ผ่านมา กิน${what}แบบติดต่อกันนาน ๆ แบบนี้ <u>บ่อยแค่ไหน</u></label>
   <div class="opts">${FREQ.map(o=>`<label class="opt block"><input type="radio" name="${px}_freq" value="${o.v}"><span>${o.t}</span></label>`).join('')}</div>
@@ -388,8 +374,6 @@ const num=id=>{const v=$(id).value.trim();return v===''?null:Number(v);};
 
 document.addEventListener('change',e=>{
   const n=e.target.name;
-  if(n==='recorder_type') $('osmBox').classList.toggle('hidden',rv(n)!=='osm');
-  if(n==='is_osm') $('osmYearBox').classList.toggle('hidden',rv(n)!=='Y');
   if(n==='bp_known') $('bpBox').classList.toggle('hidden',rv(n)!=='Y');
   if(n==='nsaid') $('nsaidBox').classList.toggle('hidden',rv(n)!=='Y');
   if(n==='herb') $('herbBox').classList.toggle('hidden',rv(n)!=='Y');
@@ -402,7 +386,7 @@ document.addEventListener('change',e=>{
   if(w&&h){const b=w/((h/100)**2);let t=b<18.5?'ผอม':b<23?'ปกติ':b<25?'น้ำหนักเกิน':b<30?'อ้วนระดับ 1':'อ้วนระดับ 2';$('bmiBox').textContent=`BMI: ${b.toFixed(1)} กก./ม² (${t})`;}
   else $('bmiBox').textContent='BMI: –';
 }));
-$('age').addEventListener('input',()=>{const a=num('age');$('ageHint').textContent=(a!=null&&a<CONFIG.MIN_AGE)?'⚠ แบบคัดกรองนี้ใช้กับผู้มีอายุ 35 ปีขึ้นไป':'';});
+$('age').addEventListener('input',()=>{const a=num('age');$('ageHint').textContent=(a!=null&&a<CONFIG.MIN_AGE)?'ℹ️ แบบคัดกรองนี้ออกแบบสำหรับอายุ 35 ปีขึ้นไป อสม. ที่อายุน้อยกว่ายังทำได้ แต่ให้ใช้ผลเป็นข้อมูลประกอบ':'';});
 
 /* ===== หมู่บ้านจากชีต Villages ===== */
 let VILLAGES=[];
@@ -415,7 +399,7 @@ function mooSelectSync(tamId,mooId){
     inp.value=sel.value; sel.classList.remove('hidden'); inp.classList.add('hidden');
   } else { sel.classList.add('hidden'); inp.classList.remove('hidden'); }
 }
-['','osm_'].forEach(px=>{
+[''].forEach(px=>{
   $(px+'tambon').addEventListener('change',()=>mooSelectSync(px+'tambon',px+'moo'));
   $(px+'mooSel').addEventListener('change',e=>{$(px+'moo').value=e.target.value;});
 });
@@ -428,22 +412,23 @@ async function loadConfig(){
     const j=await (await fetch(CONFIG.API_URL+'?action=config')).json();
     if(j.ok){VILLAGES=j.villages||[]; try{localStorage.setItem('mkids_cfg',JSON.stringify(VILLAGES));}catch(e){}}
   }catch(e){ /* ออฟไลน์: ใช้ค่าที่จำไว้ */ }
-  mooSelectSync('tambon','moo'); mooSelectSync('osm_tambon','osm_moo');
+  mooSelectSync('tambon','moo');
 }
 
 function collect(){
   const d={
-    recorder_type:rv('recorder_type'), osm_name:$('osm_name').value.trim(), osm_moo:num('osm_moo'), osm_tambon:$('osm_tambon').value,
+    recorder_type:'self',
     consent:$('consent').checked,
     fname:$('fname').value.trim(), lname:$('lname').value.trim(), age:num('age'), sex:rv('sex'),
     house_no:$('house_no').value.trim(), moo:num('moo'), tambon:$('tambon').value, phone:$('phone').value.trim(),
-    is_osm:rv('is_osm')==='Y', osm_years:num('osm_years'),
+    is_osm:true, osm_years:num('osm_years'),
     weight:num('weight'), height:num('height'), waist:num('waist'),
     bp_known:rv('bp_known'), sbp:rv('bp_known')==='Y'?num('sbp'):null, dbp:rv('bp_known')==='Y'?num('dbp'):null,
     nsaid:rv('nsaid')==='Y', nsaid_ans:rv('nsaid'), nsaid_freq:rv('nsaid_freq'), nsaid_dur:rv('nsaid_freq')==='daily'?'daily':rv('nsaid_dur'), nsaid_types:cv('nsaid_type'), nsaid_name:$('nsaid_name').value.trim(),
     herb:rv('herb')==='Y', herb_ans:rv('herb'), herb_freq:rv('herb_freq'), herb_dur:rv('herb_freq')==='daily'?'daily':rv('herb_dur'), herb_types:cv('herb_type'), herb_other:$('herb_other').value.trim(), supp_other:$('supp_other').value.trim()
   };
   MK_ITEMS.filter(i=>!i.auto).forEach(i=>{d[i.id]=rv(i.id)==='Y'; d[i.id+'_ans']=rv(i.id);});
+  d.osm_name=(d.fname+' '+d.lname).trim(); d.osm_moo=d.moo; d.osm_tambon=d.tambon;
   return d;
 }
 
@@ -451,8 +436,6 @@ function validate(step){
   const d=collect(), e=[];
   const bad=(c,m)=>{if(c)e.push(m);};
   if(step===0){
-    bad(!d.recorder_type,'เลือกผู้กรอกแบบคัดกรอง');
-    if(d.recorder_type==='osm'){bad(!d.osm_name,'กรอกชื่อ อสม.');bad(!d.osm_moo,'กรอกหมู่ที่ อสม. รับผิดชอบ');bad(!d.osm_tambon,'เลือกตำบลของ อสม.');}
     bad(!d.consent,'ต้องได้รับความยินยอมก่อนเก็บข้อมูล');
   }
   if(step===1){
@@ -461,7 +444,7 @@ function validate(step){
     bad(!d.sex,'เลือกเพศ');
     bad(!d.house_no||!d.moo||!d.tambon,'กรอกบ้านเลขที่ หมู่ที่ และตำบล');
     bad(d.phone&&!/^0\d{8,9}$/.test(d.phone),'เบอร์โทรไม่ถูกต้อง');
-    bad(!rv('is_osm'),'ระบุว่าเป็น อสม. หรือไม่');
+    bad(d.osm_years==null||d.osm_years<0||d.osm_years>60,'กรอกระยะเวลาที่ทำงาน อสม. (ปี)');
   }
   if(step===2){
     bad(d.weight==null||d.weight<20||d.weight>250,'กรอกน้ำหนัก (20–250 กก.)');
@@ -525,7 +508,7 @@ function renderResult(){
       <button class="btn" id="btnSave">💾 บันทึกผลการคัดกรอง</button>
       <button class="btn2" onclick="window.print()">🖨 พิมพ์/บันทึก PDF</button>
       <button class="btn2" id="btnEdit">✏️ แก้ไขคำตอบ</button>
-      <button class="btn2" id="btnNew" style="flex:1 1 100%">➕ คัดกรองคนถัดไป</button>
+      <button class="btn2" id="btnNew" style="flex:1 1 100%">➕ คัดกรอง อสม. คนถัดไป</button>
     </div><div class="hint noprint" id="saveInfo" style="margin-top:8px;text-align:center"></div>`;
   $('result').classList.remove('hidden'); window.scrollTo(0,0);
   lastPayload=buildPayload(d,r);
@@ -542,7 +525,7 @@ function buildPayload(d,r){
     ckd_min:r.ckd.complete?null:r.ckd.min, ckd_max:r.ckd.complete?null:r.ckd.max,
     triage:r.triage, reasons:r.reasons.map(x=>x[1]).join(' | '),
     client_id:(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)),
-    website:$('website').value, client_time:new Date().toISOString(), app_version:'2.0'
+    website:$('website').value, client_time:new Date().toISOString(), app_version:'3.0-osm'
   };
 }
 
@@ -581,17 +564,12 @@ $('btnFlush').onclick=flushQueue;
 window.addEventListener('online',flushQueue);
 
 function resetForNext(){
-  // เก็บข้อมูล อสม. ผู้บันทึกไว้ ล้างข้อมูลผู้รับการคัดกรอง
-  const keep={rt:rv('recorder_type'),n:$('osm_name').value,m:$('osm_moo').value,t:$('osm_tambon').value};
   document.querySelectorAll('.step input').forEach(i=>{if(i.type==='radio'||i.type==='checkbox')i.checked=false;else i.value='';});
   document.querySelectorAll('.step select').forEach(s=>s.value='');
-  ['osmYearBox','bpBox','nsaidBox','herbBox','nsaid_name','herb_other','supp_other'].forEach(id=>$(id).classList.add('hidden'));
+  ['bpBox','nsaidBox','herbBox','nsaid_name','herb_other','supp_other'].forEach(id=>$(id).classList.add('hidden'));
   ['nsaidDurBox','herbDurBox'].forEach(id=>$(id).classList.remove('hidden'));
   $('bmiBox').textContent='BMI: –'; $('ageHint').textContent='';
-  if(keep.rt){document.querySelector(`input[name="recorder_type"][value="${keep.rt}"]`).checked=true;$('osm_name').value=keep.n;$('osm_moo').value=keep.m;$('osm_tambon').value=keep.t;$('osmBox').classList.toggle('hidden',keep.rt!=='osm');
-    if(keep.rt==='osm'){$('moo').value=keep.m;$('tambon').value=keep.t;}}
-  mooSelectSync('tambon','moo'); mooSelectSync('osm_tambon','osm_moo');
-  if(keep.rt==='osm'){$('moo').value=keep.m;mooSelectSync('tambon','moo');}
+  mooSelectSync('tambon','moo');
   lastPayload=null; show(0);
 }
 
